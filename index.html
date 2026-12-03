@@ -17,6 +17,7 @@
 <link href="assets/css/dashboard.css" rel="stylesheet"/>
 <link href="assets/css/learning.css" rel="stylesheet"/>
 <link href="assets/css/dialogs.css" rel="stylesheet"/>
+<link href="assets/css/insights.css" rel="stylesheet"/>
 <link href="assets/css/responsive.css" rel="stylesheet"/>
 <script defer="" src="https://unpkg.com/lucide@0.456.0/dist/umd/lucide.min.js"></script>
 </head>
@@ -31,6 +32,8 @@
 </div>
 <div class="nav-group"><p class="nav-label">PRACTICE</p><nav aria-label="Skills" class="nav-tabs"><button class="nav-tab" data-mode="vocab" onclick="switchMode('vocab',this)" type="button"><i class="requin-icon" data-lucide="book-a" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 15 4-8 4 8m-6-3h4M8 18h8"/></svg></i><span>Vocabulary</span><span class="tab-pill" id="navVocabCount">0</span></button><button class="nav-tab" data-mode="grammar" onclick="switchMode('grammar',this)" type="button"><i class="requin-icon" data-lucide="notebook-pen" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="15" height="17" rx="2"/><path d="M7 9h5m-5 4h3m4 3 7-7 2 2-7 7-3 1z"/></svg></i><span>Grammar</span><span class="tab-pill" id="navGrammarCount">0</span></button><button class="nav-tab" data-mode="reading" onclick="switchMode('reading',this)" type="button"><i class="requin-icon" data-lucide="book-open" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7C8 4 4 4 2 5v15c4-2 7-1 10 1 3-2 6-3 10-1V5c-4-2-7-1-10 2v14"/></svg></i><span>Reading</span><span class="tab-pill" id="navReadingCount">0</span></button><button class="nav-tab" data-mode="listening" onclick="switchMode('listening',this)" type="button"><i class="requin-icon" data-lucide="headphones" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/></svg></i><span>Listening</span><span class="tab-pill" id="navListeningCount">0</span></button><button class="nav-tab" data-mode="speaking" onclick="switchMode('speaking',this)" type="button"><i class="requin-icon" data-lucide="mic" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></i><span>Speaking</span></button></nav>
 <button class="studio-nav" data-page="review" onclick="showStudioPage('review')" type="button"><i class="requin-icon" data-lucide="history" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2-6m-2-3v6h6m3-2v5l3 2"/></svg></i><span>Review</span><span class="tab-pill" id="reviewNavCount">0</span></button>
+<button class="studio-nav" data-page="mistakes" onclick="showStudioPage('mistakes')" type="button"><i class="requin-icon" data-lucide="notebook-pen" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="15" height="17" rx="2"/><path d="M7 9h5m-5 4h3m4 3 7-7 2 2-7 7-3 1z"/></svg></i><span>Mistake notebook</span><span class="tab-pill" id="mistakeNavCount">0</span></button>
+<button class="studio-nav" data-page="insights" onclick="showStudioPage('insights')" type="button"><i class="requin-icon" data-lucide="layout-dashboard" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></i><span>Learning insights</span></button>
 </div>
 <div class="nav-group"><p class="nav-label">TOOLS</p>
 <button class="studio-nav" onclick="openOwlInteractiveHub('quiz');closeStudioNav()" type="button"><i class="requin-icon" data-lucide="zap" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></i><span>Quick quiz</span></button>
@@ -52,6 +55,8 @@
 <div class="library-heading"><h2>Available lessons</h2><span class="muted" id="libraryResultCount"></span></div><div class="archive-grid" id="archiveTree"></div><p hidden="" id="sidebarFooterNote"></p><p class="library-footnote">Scheduled lessons unlock at 06:00 (UTC+7). Imported lessons can open immediately.</p>
 </section>
 <section aria-label="Review" class="studio-page" hidden="" id="studio-review"></section>
+<section aria-label="Mistake notebook" class="studio-page" hidden="" id="studio-mistakes"></section>
+<section aria-label="Learning insights" class="studio-page" hidden="" id="studio-insights"></section>
 <section aria-label="Lesson" class="studio-page" hidden="" id="studio-lesson">
 <button class="back-link" onclick="showStudioPage('library')"><i class="requin-icon" data-lucide="arrow-left" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6 6-6-6 6-6"/></svg></i> Lesson library</button>
 <div class="lesson-banner" id="lessonBannerCard">
@@ -260,6 +265,7 @@
 <div aria-label="Notifications" class="toast-region" id="studioToasts"></div>
 <script src="assets/js/data/french-lessons.js"></script>
 <script src="assets/js/data/english-lessons.js"></script>
+<script src="assets/js/data/listening-lessons.js"></script>
 <script src="assets/js/core/config.js"></script>
 <script src="assets/js/core/state.js"></script>
 <script src="assets/js/core/lesson-rules.js"></script>
@@ -282,6 +288,7 @@
 <script src="assets/js/features/mascot.js"></script>
 <script src="assets/js/features/speaking.js"></script>
 <script src="assets/js/features/studio.js"></script>
+<script src="assets/js/features/learning-insights.js"></script>
 <script src="assets/i18n/config.js"></script>
 <script src="assets/i18n/catalog.js"></script>
 <script src="assets/i18n/fr.js"></script>

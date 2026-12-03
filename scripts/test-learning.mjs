@@ -6,7 +6,7 @@ const store = new Map([['fr_duo_xp','120']]);
 const localStorage = {getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
 const ctx = vm.createContext({ console, localStorage, window:{}, document:{getElementById:()=>null}, studioFeedback:{toast:()=>{},icon:()=>'',confirm:()=>Promise.resolve(true)} });
 function run(s){return vm.runInContext(s,ctx);}
-for (const path of ['data/french-lessons.js','data/english-lessons.js','core/config.js','core/state.js','core/lesson-rules.js','core/learning-state.js','core/quiz-engine.js','core/lesson-validation.js','features/review.js']) run(fs.readFileSync(new URL(`assets/js/${path}`,root),'utf8'));
+for (const path of ['data/french-lessons.js','data/english-lessons.js','data/listening-lessons.js','core/config.js','core/state.js','core/lesson-rules.js','core/learning-state.js','core/quiz-engine.js','core/lesson-validation.js','features/review.js']) run(fs.readFileSync(new URL(`assets/js/${path}`,root),'utf8'));
 run('function updateGamifyHeader(){}; function refreshQuizBody(){}; function refreshLearningProgress(){}; function applyArchiveFilter(){}; function renderVocab(){};');
 assert.equal(run('learning.xp'),120);
 assert.equal(run('frenchDefaultArchive.length'),16);
@@ -39,7 +39,7 @@ assert.doesNotThrow(()=>run(`validateLesson(sample,'fr')`));
 assert.throws(()=>run(`sample.grammarTests[0].questions[0].answer=9; validateLesson(sample,'fr')`));
 assert.ok(run(`safeTheoryHtml('<b>safe</b><img src=x onerror=alert(1)>')`).includes('&lt;img'));
 assert.equal(JSON.parse(store.get('requin_learning_v2')).xp,205);
-// Listening reuses authored reading questions but stores independent attempts and rewards.
+// Independent listening questions and legacy reading-derived listening attempts remain separate.
 run(`const listenCtx=quizContext('listening',0); const listenAnswer=listenCtx.test.questions[0].answer; chooseQuizAnswer('listening',0,0,listenAnswer); checkQuizAnswer('listening',0,0); checkQuizAnswer('listening',0,0);`);
 assert.equal(run('learning.xp'),215);
 assert.equal(run('getLessonProgress(activeLesson()).listening.done'),1);
@@ -52,3 +52,24 @@ assert.equal(run(`englishDefaultArchive.every(l=>isLessonUnlocked(l))`),true);
 console.log('English starter course validation passed.');
 console.log('Listening regression passed: independent answers, progress and XP.');
 console.log('Learning tests passed: distribution', [...counts], 'quiz persistence, rewards, progress, retry, review, validation.');
+
+// Standalone listening content and preserved legacy test keys.
+assert.equal(run(`Object.values(REQUIN_LISTENING).flatMap(Object.values).flat().length`),20);
+assert.equal(run(`Object.values(REQUIN_LISTENING).flatMap(Object.values).flat().reduce((n,t)=>n+t.questions.length,0)`),60);
+assert.equal(run(`['fr','en'].every(zone=>getZoneConfig(zone).archive.every(l=>{const list=lessonTests(l,'listening');return list[0].source==='independent'&&list.length===l.readingTests.length+1&&list.slice(1).every((t,i)=>t===l.readingTests[i]);}))`),true);
+assert.equal(run(`['fr','en'].every(zone=>getZoneConfig(zone).archive.every(l=>{const t=lessonTests(l,'listening')[0];return t.questions.every(q=>q.options.length===4&&new Set(q.options).size===4&&q.answer>=0&&q.answer<4)&&!l.readingTests.some(r=>r.id===t.id||r.paragraphs.join(' ')===t.paragraphs.join(' '));}))`),true);
+assert.equal(run(`lessonTests(JSON.parse(JSON.stringify(activeLesson())),'listening').length`),run(`activeLesson().readingTests.length`));
+assert.equal(run(`quizContext('listening',1).key===testKey(activeLesson(),'listening',activeLesson().readingTests[0])`),true);
+run(`const miss=quizContext('listening',0); const wrong=(miss.test.questions[1].answer+1)%4; chooseQuizAnswer('listening',0,1,wrong); checkQuizAnswer('listening',0,1); checkQuizAnswer('listening',0,1);`);
+assert.equal(run(`getMistakeEntries().length`),1);
+assert.equal(run(`getMistakeEntries()[0].record.wrongCount`),1);
+assert.equal(run(`getMistakeEntries('en').length`),0);
+const beforeDaily=run(`dailyQuestionCount()`), beforeXP=run('learning.xp');
+run(`const m=getMistakeEntries()[0]; recordCheckedQuestion(m.lesson,m.type,m.test,m.index,m.q.answer); saveLearning();`);
+assert.equal(run(`getMistakeEntries().length`),0);
+assert.equal(run(`dailyQuestionCount()`),beforeDaily);
+assert.equal(run('learning.xp'),beforeXP);
+assert.equal(run(`dailyQuestionCount('en')`),0);
+assert.equal(run(`getDailyGoal()`),10);
+assert.equal(JSON.parse(store.get('requin_learning_v2')).mistakes[run('m.key')].resolved,true);
+console.log('Learning Experience tests passed: independent audio, legacy keys, mistake tracking, resolution, zone isolation and daily deduplication.');
