@@ -45,12 +45,25 @@ with sync_playwright() as p:
         page.wait_for_function("!document.getElementById('docxMetaForm').hidden")
         assert page.locator('#upTargetZone').input_value()==zone
         assert page.locator('#docxPreviewBox').is_visible()
+    # Changing CEFR updates both the level and the visible day label.
+    original_level=page.locator('#upCefrLevel').input_value()
+    target_level='B1' if original_level=='A2' else 'A2'
+    page.locator('#upCefrLevel').select_option(target_level)
     # Save the French template while currently in English; it must enter the French personal library.
     page.evaluate("confirmImportDocxLesson()")
     page.wait_for_function("activeZoneCode==='fr' && getSelectedLessonId()==='2026-12-15'")
     assert page.evaluate("frenchDefaultArchive.length===16 && getActiveArchive().length===17")
+    assert page.evaluate("activeLesson().cefrLevel") == target_level
+    assert page.evaluate("activeLesson().dayCode").endswith('('+target_level+')')
     page.evaluate("openLibrarySource('personal')");assert page.locator('.lesson-item').count()==1
     page.evaluate("openLibrarySource('bundled')");assert page.locator('.lesson-item').count()==16
+    # A damaged personal library must still expose its backup control and retain raw bytes.
+    page.evaluate("window.savedLibrary=localStorage.getItem(getZoneConfig().storageKey);localStorage.setItem(getZoneConfig().storageKey,'{broken');loadCustomLessonsForZone('fr');openDocxUploadModal()")
+    assert page.locator('#customLessonsManager').is_visible()
+    assert page.locator('#customLessonsManager button:has-text("Back up JSON")').is_visible()
+    page.wait_for_function("document.getElementById('customLessonsList').textContent.includes('invalid format')")
+    assert page.evaluate("(()=>{try{saveLessonBatch('fr',[frenchDefaultArchive[0]]);return false;}catch{return localStorage.getItem(getZoneConfig().storageKey)==='{broken';}})()")
+    page.evaluate("localStorage.setItem(getZoneConfig().storageKey,savedLibrary);loadCustomLessonsForZone('fr');closeDocxUploadModal();switchLanguageZone('fr')")
     out=os.environ.get('REQUIN_SCREENSHOTS')
     if out:
         output=Path(out);output.mkdir(exist_ok=True,parents=True)

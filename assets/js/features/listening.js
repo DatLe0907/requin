@@ -24,7 +24,7 @@ function playListeningAudio() {
     stopListeningAudio(); speaking.cancel(); stopReadingAudio(true);
     const status=document.getElementById('listeningStatus');
     if(!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance==='undefined'){studioFeedback.status(status,'Audio playback is unavailable in this browser.','warning');return;}
-    const chunks=splitTextIntoSpeechChunks(sanitizeSpeechText([test.passageTitle,...test.paragraphs].join('. ')),175);
+    const chunks=splitTextIntoSpeechChunks(sanitizeSpeechText([test.passageTitle,...test.paragraphs].join('. '),false),175);
     if(!chunks.length)return;
     const token=++listeningRun, rate=Number(document.getElementById('listeningRate').value)||0.92;
     listeningPlaying=true;

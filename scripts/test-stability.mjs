@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+const root = new URL('../', import.meta.url);
+const store = new Map([['fr_duo_xp', '120']]);
+const localStorage = {getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
+const ctx = vm.createContext({console:{...console,warn:()=>{}}, localStorage, window:{}, document:{getElementById:()=>null}});
+const run = code => vm.runInContext(code,ctx);
+for (const path of ['data/french-lessons.js','data/english-lessons.js','core/config.js','core/state.js','core/lesson-rules.js','core/learning-state.js','core/lesson-validation.js','core/quiz-engine.js','services/storage.js','services/audio.js','features/gamification.js']) run(readFileSync(new URL(`assets/js/${path}`,root),'utf8'));
+run('function syncYearMonthDropdowns(){}; function applyArchiveFilter(){}; function refreshQuizBody(){}; function refreshLearningProgress(){};');
+const storageKey = run("getZoneConfig('fr').storageKey");
+run("const sample=JSON.parse(JSON.stringify(frenchDefaultArchive[0])); sample.id='2026-12-31';sample.month='12';sample.forceUnlocked=true;");
+for (const damaged of ['{broken', '', '{}', 'null']) {
+    store.set(storageKey, damaged);
+    run("loadCustomLessonsForZone('fr')");
+    assert.equal(run('getActiveArchive().length'),16);
+    assert.throws(()=>run("saveLessonBatch('fr',[sample])"));
+    assert.equal(store.get(storageKey), damaged);
+}
+store.set(storageKey,JSON.stringify([null]));
+run("saveLessonBatch('fr',[sample])");
+assert.equal(JSON.parse(store.get(storageKey))[0],null);
+assert.equal(run('getActiveArchive().length'),17);
+assert.throws(()=>run("validateLesson({...sample,studyLanguage:'en'},'fr')"));
+assert.throws(()=>run("validateLesson({...sample,cefrLevel:42},'fr')"));
+run("const bad=structuredCloneNotRequired(); function structuredCloneNotRequired(){return JSON.parse(JSON.stringify(sample));} bad.grammarTests[0].questions[0].options[0]='x'.repeat(20001);");
+assert.throws(()=>run("validateLesson(bad,'fr')"));
+// Corrupt just one attempt. Already earned rewards and other valid attempts survive.
+run("const g=quizContext('grammar',0);const correct=g.test.questions[0].answer; chooseQuizAnswer('grammar',0,0,correct);checkQuizAnswer('grammar',0,0);const r=quizContext('reading',0);chooseQuizAnswer('reading',0,0,0); const readingBefore=JSON.stringify(r.attempt);");
+assert.equal(run('learning.xp'),130);
+run('g.attempt.order[0]=[0,0,0,0]');
+assert.equal(run("Object.keys(quizContext('grammar',0).attempt.chosen).length"),0);
+assert.equal(run("JSON.stringify(quizContext('reading',0).attempt)===readingBefore"),true);
+assert.equal(run('getLessonProgress(activeLesson()).grammar.done'),1);
+run("chooseQuizAnswer('grammar',0,0,correct);checkQuizAnswer('grammar',0,0)");
+assert.equal(run('learning.xp'),130);
+run("quizContext('grammar',0).attempt.step=999");
+assert.equal(run("quizContext('grammar',0).attempt.step"),0);
+assert.equal(run('learning.xp'),130);
+// TTS text and chunks preserve authored content, punctuation and length limits.
+const source = 'First part — the ending must remain. ' + 'word '.repeat(100) + 'Final sentence!';
+ctx.source=source;
+const chunks=run('splitTextIntoSpeechChunks(sanitizeSpeechText(source,false),175)');
+assert.ok(chunks.every(s=>s.length>0&&s.length<=175));
+assert.equal(chunks.join(' '),source.trim().replace(/\s+/g,' '));
+assert.equal(run("splitTextIntoSpeechChunks('x'.repeat(510),175).join('').length"),510);
+assert.ok(run("splitTextIntoSpeechChunks('😀'.repeat(100),175).every(s=>s.length<=175&&s.length%2===0)"));
+ctx.localStorage.getItem=()=>{throw new Error('Storage denied');};
+assert.doesNotThrow(()=>run('updateGamifyHeader()'));
+console.log('Stability tests passed: damaged archive preservation, validation, quiz recovery, XP retention, bounded speech and storage denial.');

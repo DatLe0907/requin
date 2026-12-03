@@ -68,37 +68,21 @@
     }
 
     function splitTextIntoSpeechChunks(text, maxLen = 175) {
-        const clean = (text || '').replace(/\s+/g, ' ').trim();
-        if (!clean) return [];
-        const sentences = clean.match(/[^.!?…;]+[.!?…;]*\s*/g) || [clean];
+        let rest = String(text || '').replace(/\s+/g, ' ').trim();
         const chunks = [];
-        let buf = '';
-        for (const s of sentences) {
-            const part = s.trim();
-            if (!part) continue;
-            if ((buf + ' ' + part).trim().length <= maxLen) {
-                buf = (buf + ' ' + part).trim();
-            } else {
-                if (buf) chunks.push(buf);
-                if (part.length <= maxLen) {
-                    buf = part;
-                } else {
-                    const subParts = part.split(/,\s*/);
-                    let subBuf = '';
-                    for (const sp of subParts) {
-                        const candidate = subBuf ? `${subBuf}, ${sp}` : sp;
-                        if (candidate.length <= maxLen) {
-                            subBuf = candidate;
-                        } else {
-                            if (subBuf) chunks.push(subBuf);
-                            subBuf = sp;
-                        }
-                    }
-                    buf = subBuf;
-                }
-            }
+        const limit = Math.max(2, Math.floor(Number(maxLen) || 175));
+        while (rest.length > limit) {
+            const prefix = rest.slice(0, limit + 1);
+            // Prefer a sentence boundary; otherwise split at a word boundary.
+            const sentenceEnds = [...prefix.matchAll(/[.!?…;](?=\s)/g)].map(m => m.index + 1);
+            let cut = sentenceEnds.at(-1) || prefix.lastIndexOf(' ');
+            if (cut <= 0 || cut > limit) cut = limit;
+            // Avoid splitting a UTF-16 surrogate pair in the long-token fallback.
+            if (/[\uD800-\uDBFF]/.test(rest[cut - 1]) && /[\uDC00-\uDFFF]/.test(rest[cut])) cut--;
+            chunks.push(rest.slice(0, cut).trim());
+            rest = rest.slice(cut).trimStart();
         }
-        if (buf) chunks.push(buf);
+        if (rest) chunks.push(rest);
         return chunks;
     }
 
@@ -228,7 +212,7 @@
         const lesson = getActiveArchive().find(x => x.id === getSelectedLessonId());
         if (!lesson || !lesson.readingTests || !lesson.readingTests[idx]) return;
         const test = lesson.readingTests[idx];
-        const rawText = sanitizeSpeechText([test.passageTitle, ...(test.paragraphs || [])].join('. '));
+        const rawText = sanitizeSpeechText([test.passageTitle, ...(test.paragraphs || [])].join('. '), false);
         if (!rawText) return;
 
         stopReadingAudio(true);

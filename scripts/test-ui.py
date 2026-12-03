@@ -76,6 +76,9 @@ with sync_playwright() as p:
  page.locator('#listeningRate').select_option('0.75');page.locator('#listeningPlay').click()
  assert page.evaluate("listeningPlaying && fakeAudio[0].rate===0.75 && fakeAudio[0].lang==='fr-FR' && fakeAudio[0].text.length>0")
  page.locator('#listeningStop').click();assert page.evaluate('!listeningPlaying')
+ # Authored dashes must not truncate listening passages. Drive the simulated utterances to completion.
+ page.evaluate("""(()=>{const t=lessonTests(activeLesson(),'listening')[activeListeningIdx];const old=t.paragraphs;t.paragraphs=['First part — the ending must remain audible. '+('word '.repeat(70))];fakeAudio.length=0;playListeningAudio();while(listeningPlaying){fakeAudio.at(-1).onend();}t.paragraphs=old;})()""")
+ assert page.evaluate("fakeAudio.map(u=>u.text).join(' ').includes('the ending must remain audible') && fakeAudio.every(u=>u.text.length<=175)")
  page.evaluate("[...document.querySelectorAll('.studio-toast')].forEach(el=>el.removeToast())")
  page.screenshot(path=str(output/'requin-v33-listening.png'),full_page=False)
  page.locator('#listeningPlay').click();page.locator('[data-mode=reading]').click();assert page.evaluate('!listeningPlaying')

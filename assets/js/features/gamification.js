@@ -25,7 +25,8 @@
     function getXpTotal() { return learning.xp; }
 
     function updateGamifyHeader() {
-        const streak = parseInt(localStorage.getItem('fr_duo_streak') || '1', 10);
+        let streak = 1;
+        try { streak = parseInt(localStorage.getItem('fr_duo_streak') || '1', 10); } catch { /* Browser storage unavailable. */ }
         const xp = getXpTotal();
         const sEl = document.getElementById('streakCounter');
         const xEl = document.getElementById('xpCounter');
