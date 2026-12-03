@@ -1,4 +1,4 @@
-# Requin — Language Studio (v1.0.1)
+
 
 **Dive deeper. Speak further.**
 
