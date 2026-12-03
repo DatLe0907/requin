@@ -1,0 +1,43 @@
+name: Generate AI interface language
+on:
+  workflow_dispatch:
+    inputs:
+      language:
+        description: Interface language to generate
+        required: true
+        type: choice
+        options:
+          - es
+          - de
+          - it
+          - pt
+          - ja
+          - ko
+          - zh
+      model:
+        description: OpenAI model supporting JSON mode
+        required: true
+        type: string
+        default: gpt-4.1-mini
+permissions:
+  contents: read
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate and validate locale pack
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_TRANSLATION_MODEL: ${{ inputs.model }}
+          TARGET_LANGUAGE: ${{ inputs.language }}
+        run: node scripts/generate-locales.mjs "$TARGET_LANGUAGE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: requin-locale-${{ inputs.language }}
+          path: assets/i18n/locales/*.json
+          if-no-files-found: error

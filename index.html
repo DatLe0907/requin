@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Requin | Language Studio</title>
+<meta content="#f5f8f8" name="theme-color"/>
+<link href="assets/icons/brand.svg" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link href="assets/css/base.css" rel="stylesheet"/>
+<link href="assets/css/shell.css" rel="stylesheet"/>
+<link href="assets/css/dashboard.css" rel="stylesheet"/>
+<link href="assets/css/learning.css" rel="stylesheet"/>
+<link href="assets/css/dialogs.css" rel="stylesheet"/>
+<link href="assets/css/responsive.css" rel="stylesheet"/>
+<script defer="" src="https://unpkg.com/lucide@0.456.0/dist/umd/lucide.min.js"></script>
+</head>
+<body class="zone-fr">
+<a class="skip-link" href="#mainContent">Skip to content</a>
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+<aside aria-label="Main navigation" class="sidebar" id="sidebar">
+<a class="brand" href="#" onclick="event.preventDefault();showStudioPage('dashboard')"><img alt="" height="43" src="assets/icons/brand.svg" width="43"/><div><strong>Requin</strong><small>LANGUAGE STUDIO</small></div></a>
+<div class="nav-group"><p class="nav-label">WORKSPACE</p>
+<button class="studio-nav active" data-page="dashboard" onclick="showStudioPage('dashboard')" type="button"><i class="requin-icon" data-lucide="layout-dashboard" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></i><span>Overview</span></button>
+<button class="studio-nav" data-page="library" onclick="showStudioPage('library')" type="button"><i class="requin-icon" data-lucide="library" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6v14M9 6v14M14 6v14m3-13 4 13"/></svg></i><span>Lesson library</span><span class="tab-pill" id="libraryNavCount">0</span></button>
+</div>
+<div class="nav-group"><p class="nav-label">PRACTICE</p><nav aria-label="Skills" class="nav-tabs"><button class="nav-tab" data-mode="vocab" onclick="switchMode('vocab',this)" type="button"><i class="requin-icon" data-lucide="book-a" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 15 4-8 4 8m-6-3h4M8 18h8"/></svg></i><span>Vocabulary</span><span class="tab-pill" id="navVocabCount">0</span></button><button class="nav-tab" data-mode="grammar" onclick="switchMode('grammar',this)" type="button"><i class="requin-icon" data-lucide="notebook-pen" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="15" height="17" rx="2"/><path d="M7 9h5m-5 4h3m4 3 7-7 2 2-7 7-3 1z"/></svg></i><span>Grammar</span><span class="tab-pill" id="navGrammarCount">0</span></button><button class="nav-tab" data-mode="reading" onclick="switchMode('reading',this)" type="button"><i class="requin-icon" data-lucide="book-open" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7C8 4 4 4 2 5v15c4-2 7-1 10 1 3-2 6-3 10-1V5c-4-2-7-1-10 2v14"/></svg></i><span>Reading</span><span class="tab-pill" id="navReadingCount">0</span></button><button class="nav-tab" data-mode="listening" onclick="switchMode('listening',this)" type="button"><i class="requin-icon" data-lucide="headphones" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/></svg></i><span>Listening</span><span class="tab-pill" id="navListeningCount">0</span></button><button class="nav-tab" data-mode="speaking" onclick="switchMode('speaking',this)" type="button"><i class="requin-icon" data-lucide="mic" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></i><span>Speaking</span></button></nav>
+<button class="studio-nav" data-page="review" onclick="showStudioPage('review')" type="button"><i class="requin-icon" data-lucide="history" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2-6m-2-3v6h6m3-2v5l3 2"/></svg></i><span>Review</span><span class="tab-pill" id="reviewNavCount">0</span></button>
+</div>
+<div class="nav-group"><p class="nav-label">TOOLS</p>
+<button class="studio-nav" onclick="openOwlInteractiveHub('quiz');closeStudioNav()" type="button"><i class="requin-icon" data-lucide="zap" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></i><span>Quick quiz</span></button>
+<button class="studio-nav" id="btnOpenUploadModal" onclick="openDocxUploadModal();closeStudioNav()" type="button"><i class="requin-icon" data-lucide="upload" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg></i><span>Import lesson</span></button>
+</div>
+<div class="sidebar-bottom"><div class="ui-locale-setting"><label class="nav-label" for="uiLocaleSelect">Interface language</label><select aria-describedby="uiLocaleDescription" class="form-select" id="uiLocaleSelect"><option value="en">English</option><option value="vi">Tiếng Việt</option><option value="fr">Français</option></select><p class="sidebar-caption" id="uiLocaleDescription">Independent of your study language.</p><p class="inline-status" hidden="" id="uiLocaleStatus" role="status"></p></div><p class="nav-label">STUDY LANGUAGE</p><div class="language-options">
+<button class="zone-rail-btn active-fr" id="railBtnFr" onclick="switchLanguageZone('fr')" type="button"><span aria-hidden="true" class="flag flag-fr"></span><span><b>French</b><small>A2 – B1</small></span></button>
+<button class="zone-rail-btn" id="railBtnEn" onclick="switchLanguageZone('en')" type="button"><span aria-hidden="true" class="flag flag-en">🇬🇧</span><span><b>English</b><small>B1 – C2</small></span></button>
+</div><p class="sidebar-caption">Learn at your own pace.<br/>Progress is saved on this device.</p></div>
+</aside>
+<header class="topbar"><div class="topbar-left"><button aria-expanded="false" aria-label="Open menu" class="drawer-toggle" id="menuToggle" onclick="toggleSidebar()" type="button"><i class="requin-icon" data-lucide="menu" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></i></button><div><div class="topbar-kicker">REQUIN / STUDIO</div><div class="topbar-title" id="pageLabel">Overview</div></div></div><div class="header-metrics"><span class="zone-pill-indicator" id="zonePillBadge"></span><span class="gamify-badge badge-streak" id="streakCounter" title="Learning streak"><i class="requin-icon" data-lucide="flame" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c-5 0-8-3-8-7 0-4 3-6 5-9 1 4 3 4 3 4 2-2 2-5 2-8 4 4 6 8 6 13 0 4-3 7-8 7z"/></svg></i><span>1 day</span></span><span class="gamify-badge badge-xp" id="xpCounter" title="Experience points"><i class="requin-icon" data-lucide="zap" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></i><span>0 XP</span></span><span hidden="" id="topCefrBadge"></span><span hidden="" id="zoneSubSubtitle"></span></div></header>
+<main class="workspace" id="mainContent"><div class="workspace-inner">
+<section aria-label="Overview" class="studio-page" id="studio-dashboard"></section>
+<section aria-labelledby="libraryTitle" class="studio-page" hidden="" id="studio-library">
+<div class="page-intro"><div><p class="eyebrow">LEARNING LIBRARY</p><h1 id="libraryTitle">Lesson library</h1><p>Explore topics and choose a lesson that suits you.</p></div><button class="btn btn-primary" onclick="openDocxUploadModal()" type="button"><i class="requin-icon" data-lucide="upload" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg></i> Import Word file</button></div>
+<div class="source-tabs" role="group" aria-label="Lesson source"><button class="source-tab active" data-library-source="all" aria-pressed="true" onclick="setLibrarySource('all')"><span>All lessons</span><span class="source-count">0</span></button><button class="source-tab" data-library-source="bundled" aria-pressed="false" onclick="setLibrarySource('bundled')"><span>Requin courses</span><span class="source-count">0</span></button><button class="source-tab" data-library-source="personal" aria-pressed="false" onclick="setLibrarySource('personal')"><span>My lessons</span><span class="source-count">0</span></button></div>
+<div class="library-filters surface-card"><div class="library-filter-top"><div><div class="szb-title" id="sidebarZoneTitle"></div><p class="muted" id="sidebarZoneSub"></p></div><span class="badge-cefr" id="sidebarZoneLevelRange"></span></div><div class="cefr-filter-bar" id="cefrLevelBar"></div>
+<div class="filter-grid"><input aria-label="Find lessons" class="search-input" id="filterSearch" oninput="applyArchiveFilter()" placeholder="Search by topic, date or level…" type="search"/><select aria-label="Filter by year" class="form-select" id="filterYear" onchange="applyArchiveFilter()"></select><select aria-label="Filter by month" class="form-select" id="filterMonth" onchange="applyArchiveFilter()"></select><select aria-label="Filter by topic" class="form-select" id="filterTopic" onchange="applyArchiveFilter()"><option value="all">All topics</option><option value="work-society">Life &amp; work</option><option value="environment-city">Environment &amp; cities</option><option value="culture-travel">Culture &amp; travel</option></select></div></div>
+<div class="library-heading"><h2>Available lessons</h2><span class="muted" id="libraryResultCount"></span></div><div class="archive-grid" id="archiveTree"></div><p hidden="" id="sidebarFooterNote"></p><p class="library-footnote">Scheduled lessons unlock at 06:00 (UTC+7). Imported lessons can open immediately.</p>
+</section>
+<section aria-label="Review" class="studio-page" hidden="" id="studio-review"></section>
+<section aria-label="Lesson" class="studio-page" hidden="" id="studio-lesson">
+<button class="back-link" onclick="showStudioPage('library')"><i class="requin-icon" data-lucide="arrow-left" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6 6-6-6 6-6"/></svg></i> Lesson library</button>
+<div class="lesson-banner" id="lessonBannerCard">
+<div class="banner-top-row">
+<div class="banner-meta">
+<div class="banner-crumb" id="breadcrumbPath">
+                                French course / 2026 / <strong>Loading…</strong>
+</div>
+<h1 class="banner-title" id="contextHeading">
+                                Loading lesson content…
+                            </h1>
+<p class="banner-subtitle" hidden="" id="contextSubtitle"></p>
+</div>
+</div>
+<div class="duo-progress-row">
+<div class="duo-progress-track">
+<div class="duo-progress-fill" id="lessonProgressFill"></div>
+</div>
+<div class="duo-progress-label" id="progressCounter">0/0 items (0%)</div>
+</div>
+<div class="learning-breakdown" id="learningBreakdown"></div>
+<details class="learning-history"><summary>Progress &amp; activity history</summary><p id="speakingProgress"></p><p>Progress counts learned words and grammar or reading questions answered correctly at least once. Speaking is tracked separately.</p><p data-tone="error" id="learningSaveStatus" role="status"></p><ul id="learningHistory"></ul></details>
+</div>
+<nav aria-label="Switch skill" class="lesson-skill-nav">
+<button class="skill-tab" data-skill="vocab" onclick="switchMode('vocab',document.querySelector('[data-mode=vocab]'))"><i class="requin-icon" data-lucide="book-a" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 15 4-8 4 8m-6-3h4M8 18h8"/></svg></i> Vocabulary</button><button class="skill-tab" data-skill="grammar" onclick="switchMode('grammar',document.querySelector('[data-mode=grammar]'))"><i class="requin-icon" data-lucide="notebook-pen" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="15" height="17" rx="2"/><path d="M7 9h5m-5 4h3m4 3 7-7 2 2-7 7-3 1z"/></svg></i> Grammar</button><button class="skill-tab" data-skill="reading" onclick="switchMode('reading',document.querySelector('[data-mode=reading]'))"><i class="requin-icon" data-lucide="book-open" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7C8 4 4 4 2 5v15c4-2 7-1 10 1 3-2 6-3 10-1V5c-4-2-7-1-10 2v14"/></svg></i> Reading</button><button class="skill-tab" data-skill="listening" onclick="switchMode('listening',document.querySelector('[data-mode=listening]'))"><i class="requin-icon" data-lucide="headphones" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/></svg></i> Listening</button><button class="skill-tab" data-skill="speaking" onclick="switchMode('speaking',document.querySelector('[data-mode=speaking]'))"><i class="requin-icon" data-lucide="mic" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></i> Speaking</button></nav>
+<!-- EMPTY ZONE STATE (SHOWN WHEN ENGLISH ZONE HAS NO LESSONS YET) -->
+<div id="emptyZoneState" style="display:none;"></div>
+<p class="content-language-note"><strong>Original lesson content:</strong> Interface language changes menus, labels and app instructions. Meanings, examples, questions and explanations remain as authored in the lesson.</p>
+<!-- PANEL 1: VOCABULARY -->
+<section class="tab-panel active" id="panel-vocab">
+<div class="section-toolbar"><div><h2>Vocabulary</h2><p>Listen, memorize and practice in context.</p></div><div class="action-bar" id="vocabToolbar"><button class="btn" id="btnBlurToggle" onclick="toggleHideMeanings()" type="button"><i class="requin-icon" data-lucide="eye-off" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18M10 5h2c6 0 10 7 10 7a16 16 0 0 1-4 4M6 6a20 20 0 0 0-4 6s4 7 10 7h2"/></svg></i> Hide meanings</button><button class="btn" id="btnDueReview" onclick="toggleDueReview()" type="button"><i class="requin-icon" data-lucide="history" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2-6m-2-3v6h6m3-2v5l3 2"/></svg></i> Review due</button><button class="btn btn-blue" onclick="shuffleVocab()" type="button"><i class="requin-icon" data-lucide="shuffle" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 4-3 5-6m3-4c1-2 2-2 4-2h3m-4-4 4 4-4 4"/></svg></i> Shuffle</button></div></div>
+<div class="vocab-grid" id="vocabGrid"></div>
+</section>
+<!-- PANEL 2: GRAMMAR -->
+<section class="tab-panel" id="panel-grammar"><div class="section-toolbar"><div><h2>Grammar</h2><p>Understand the rules and practice with each question.</p></div></div>
+<div class="subtest-bar" id="grammarTabs"></div>
+<div class="split-workspace">
+<div class="surface-card sticky-box" id="grammarTheoryCard"></div>
+<div class="surface-card" id="grammarQuizCard"></div>
+</div>
+</section>
+<!-- PANEL 3: READING -->
+<section class="tab-panel" id="panel-reading"><div class="section-toolbar"><div><h2>Reading</h2><p>Read in context, listen and check your understanding.</p></div></div>
+<div class="subtest-bar" id="readingTabs"></div>
+<div class="split-workspace reading-layout">
+<article class="surface-card sticky-box" id="readingPassageCard"></article>
+<div class="surface-card" id="readingQuizCard"></div>
+</div>
+</section>
+<section class="tab-panel" id="panel-listening" aria-labelledby="listeningTitle">
+<div class="section-toolbar"><div><h2 id="listeningTitle">Listening</h2><p>Listen first, answer the questions, then reveal the transcript.</p></div></div>
+<div class="subtest-bar" id="listeningTabs"></div><div class="split-workspace reading-layout"><div class="surface-card sticky-box" id="listeningAudioCard"></div><div class="surface-card" id="listeningQuizCard"></div></div></section>
+<section aria-labelledby="speakingTitle" class="tab-panel" id="panel-speaking">
+<div class="surface-card speaking-card">
+<div class="speaking-header">
+<h2 id="speakingTitle">Pronunciation practice</h2>
+<button class="btn" onclick="speaking.startRound()" type="button"><i class="requin-icon" data-lucide="shuffle" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 4-3 5-6m3-4c1-2 2-2 4-2h3m-4-4 4 4-4 4"/></svg></i> New practice round</button>
+</div>
+<p hidden="" id="speakingEmpty">This lesson has no speaking prompts yet.</p>
+<div hidden="" id="speakingExercise">
+<div class="speaking-prompt">
+<p id="speakingCounter"></p>
+<p id="speakingPrompt"></p>
+<p id="speakingIpa"></p>
+<p id="speakingHint"></p>
+</div>
+<div class="speaking-actions">
+<button class="btn" id="speakingListen" onclick="speaking.listen()" type="button"><i class="requin-icon" data-lucide="volume-2" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></i> Listen</button>
+<button class="btn" id="speakingSlow" onclick="speaking.listen(true)" type="button"><i class="requin-icon" data-lucide="gauge" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 13l4-5"/><circle cx="12" cy="13" r="1"/></svg></i> Listen slowly</button>
+<button class="btn btn-primary" id="speakingStart" onclick="speaking.start()" type="button"><i class="requin-icon" data-lucide="mic" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></i> Start speaking</button>
+<button class="btn" disabled="" id="speakingStop" onclick="speaking.stop()" type="button"><i class="requin-icon" data-lucide="square" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></i> Finish</button>
+</div>
+<p class="inline-status" id="speakingStatus" role="status"></p>
+<div aria-live="polite" class="speaking-feedback" hidden="" id="speakingFeedback">
+<p>Recognized speech <strong id="speakingTranscript"></strong></p>
+<h3 id="speakingResult"></h3>
+<ul id="speakingChanges"></ul>
+</div>
+<div class="speaking-nav">
+<button class="btn" id="speakingPrev" onclick="speaking.move(-1)" type="button"><i class="requin-icon" data-lucide="arrow-left" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6 6-6-6 6-6"/></svg></i> Previous item</button>
+<button class="btn btn-blue" id="speakingNext" onclick="speaking.move(1)" type="button">Next item <i class="requin-icon" data-lucide="arrow-right" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></i></button>
+</div>
+<details class="speaking-note">
+<summary>How feedback and microphone access work</summary>
+<p>The app compares recognized speech with the model to suggest what to practice. Noise, accents and homophones can affect results. IPA tips explain the target sounds. The browser returns text, so the app cannot identify individual mispronounced phonemes.</p>
+<p>The microphone only activates when you select <strong>Speak</strong>. The app does not store recordings. Depending on the browser, audio may be sent to a speech recognition service and require internet access.</p>
+</details>
+</div>
+</div>
+</section>
+</section></div></main>
+<!-- MODAL IMPORT BÀI HỌC THỦ CÔNG TỪ FILE WORD (.DOCX) -->
+<div aria-hidden="true" class="dialog-backdrop upload-modal-backdrop" id="docxUploadBackdrop" onclick="if(event.target===this) closeDocxUploadModal()">
+<div aria-describedby="uploadModalDescription" aria-labelledby="uploadModalTitleText" aria-modal="true" class="studio-dialog upload-modal" role="dialog" tabindex="-1">
+<header class="dialog-header"><span class="dialog-emblem"><i class="requin-icon" data-lucide="upload" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg></i></span><div class="dialog-heading"><p class="eyebrow">PERSONAL LIBRARY</p><h2 id="uploadModalTitleText">Import lesson</h2><p id="uploadModalDescription">Turn Word documents into interactive lessons.</p></div><button aria-label="Close dialog" class="dialog-close" onclick="closeDocxUploadModal()" type="button"><i class="requin-icon" data-lucide="x" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></i></button></header>
+<div class="dialog-body">
+<section class="import-template-panel"><div><p class="eyebrow">START WITH A TEMPLATE</p><h3>Prepare a compatible Word document</h3><p>Download a completed example, replace its content and keep the table structure.</p></div><div class="template-actions"><a class="btn" href="assets/templates/requin-english-template.docx" download><i class="requin-icon" data-lucide="download" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></i> English template</a><a class="btn" href="assets/templates/requin-french-template.docx" download><i class="requin-icon" data-lucide="download" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></i> French template</a></div><details class="format-guide"><summary>View format guide</summary><ol><li><strong>Lesson details</strong><p>Keep the first table with day, CEFR level, study language, date and topic.</p></li><li><strong>Vocabulary table</strong><p>Keep the six column headers in the template. Add one word or phrase per row; example and example translation are optional.</p><code data-l10n-fixed>Word | Part of speech | IPA | Meaning | Example | Example translation</code></li><li><strong>Grammar questions</strong><p>Use one cell per numbered question. Put A., B., C. and D. on separate lines.</p></li><li><strong>Reading passage</strong><p>Put the passage title in the first paragraph, then the text in the same table. Listening uses this passage automatically.</p></li><li><strong>Reading questions</strong><p>Continue numbering from the grammar questions. Include four distinct choices for each question.</p></li><li><strong>Answer key</strong><p>Provide one numbered answer per question in the exact format below, with an explanation.</p><code data-l10n-fixed>Question 1: B. correct option — explanation</code></li></ol><p>The six tables are required, in this order. An optional SPEAKING table can follow the answer key. Use a new lesson date to avoid replacing an existing lesson.</p></details></section>
+<div class="dialog-section-label">01 · SOURCE DOCUMENT</div>
+<div class="upload-dropzone" id="docxDropzone">
+<button class="dropzone-button" onclick="document.getElementById('docxFileInput').click()" type="button"><span class="dropzone-icon"><i class="requin-icon" data-lucide="file-text" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8m-8 4h8"/></svg></i></span><strong>Choose a Word file or drag it here</strong><span id="uploadDropzoneSub">Vocabulary · Grammar · Reading · Listening · Speaking</span><small>DOCX · Up to 10 MB</small></button>
+<input accept=".docx" hidden="" id="docxFileInput" onchange="handleDocxFileSelected(this.files[0])" type="file"/>
+</div>
+<p class="inline-status" hidden="" id="docxLoading" role="status">Reading document…</p>
+<details class="speaking-note speaking-import">
+<summary>Add speaking practice to a Word file</summary>
+<p>Add a separate table after the final answer table. Keep the header and column order shown below. Enter <strong data-l10n-fixed="">Word</strong> or <strong data-l10n-fixed="">Sentence</strong> in the first column. The last two columns are optional.</p>
+<div class="speaking-table-wrap">
+<table>
+<thead data-l10n-fixed=""><tr><th>SPEAKING</th><th>Content</th><th>IPA</th><th>Hint</th></tr></thead>
+<tbody>
+<tr><td data-l10n-fixed="">Word</td><td data-l10n-preserve="">la rue</td><td data-l10n-preserve="">/la ʁy/</td><td>Round your lips to pronounce /y/.</td></tr>
+<tr><td data-l10n-fixed="">Sentence</td><td data-l10n-preserve="">Je traverse la rue.</td><td></td><td>Read “la rue” as a single phrase.</td></tr>
+</tbody>
+</table>
+</div>
+<p>For older Word files, the app builds speaking prompts from vocabulary, examples and reading passages.</p>
+</details>
+<div class="notice upload-error-box" data-tone="error" id="docxErrorBox" role="alert"></div>
+<div class="notice upload-preview-box" data-tone="success" id="docxPreviewBox" role="status"></div>
+<div hidden="" id="docxMetaForm">
+<div class="dialog-section-label">02 · LESSON DETAILS</div>
+<div class="upload-grid-2">
+<div class="upload-field">
+<label for="upTargetZone">Study language</label>
+<select id="upTargetZone">
+<option value="fr">🇫🇷 French (A2 – B1)</option>
+<option value="en">🇬🇧 English (B1 – C2)</option>
+</select>
+</div>
+<div class="upload-field">
+<label for="upCefrLevel">CEFR level</label>
+<select id="upCefrLevel">
+<option value="A2">A2 (Elementary)</option>
+<option selected="" value="B1">B1 (Intermediate)</option>
+<option value="B2">B2 (Upper intermediate)</option>
+<option value="C1">C1 (Advanced)</option>
+<option value="C2">C2 (Proficient)</option>
+</select>
+</div>
+</div>
+<div class="upload-grid-2">
+<div class="upload-field">
+<label for="upLessonDate">Lesson date (YYYY-MM-DD)</label>
+<input id="upLessonDate" type="date"/>
+</div>
+<div class="upload-field">
+<label for="upDayCode">Day label &amp; level</label>
+<input id="upDayCode" placeholder="e.g. Day 01 (B2)" type="text"/>
+</div>
+</div>
+<div class="upload-grid-2">
+<div class="upload-field">
+<label for="upTopicKey">Topic category</label>
+<select id="upTopicKey">
+<option value="work-society">Life, work &amp; society</option>
+<option value="environment-city">Environment &amp; modern cities</option>
+<option value="culture-travel">Culture, education &amp; travel</option>
+</select>
+</div>
+<div class="upload-field">
+<label for="upUnlockMode">Unlock schedule</label>
+<select id="upUnlockMode">
+<option value="now">Unlock immediately</option>
+<option value="schedule">Unlock at 06:00 on the selected date</option>
+</select>
+</div>
+</div>
+<div class="upload-field">
+<label for="upTopicName">Topic title</label>
+<input id="upTopicName" placeholder="e.g. Academic Discourse &amp; Global Economics" type="text"/>
+</div>
+<div class="dialog-actions">
+<button class="btn" onclick="closeDocxUploadModal()" type="button">Cancel</button>
+<button class="btn btn-primary" onclick="confirmImportDocxLesson()" type="button">Save lesson</button>
+</div>
+</div>
+<div class="custom-lessons-manager" id="customLessonsManager" style="display:none;">
+<div class="manager-header">
+<h3 id="customMgrHeading">Imported lessons</h3>
+<div class="manager-actions">
+<button class="btn" onclick="exportCustomLessonsJson()" type="button"><i class="requin-icon" data-lucide="download" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></i> Back up JSON</button>
+<button class="btn" onclick="document.getElementById('jsonRestoreInput').click()" type="button"><i class="requin-icon" data-lucide="folder-open" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5h7l2 3h9v3M3 19l4-8h15l-3 8z"/></svg></i> Restore JSON</button>
+<input accept=".json" id="jsonRestoreInput" onchange="importCustomLessonsJson(this.files[0])" style="display:none" type="file"/>
+</div>
+</div>
+<div id="customLessonsList"></div>
+</div></div>
+<footer class="dialog-footer"><p class="muted">Documents are processed and stored in this browser.</p><button class="btn" onclick="closeDocxUploadModal()" type="button">Close</button></footer>
+</div>
+</div>
+<div class="hidden" hidden="" id="duoOwlBubble"><span id="duoOwlBubbleText"></span></div>
+<!-- INTERACTIVE OWL MODAL -->
+<div aria-hidden="true" class="dialog-backdrop owl-modal-backdrop" id="owlModalBackdrop" onclick="if(event.target===this) closeOwlModal()">
+<section aria-describedby="owlModalSub" aria-labelledby="owlModalTitle" aria-modal="true" class="studio-dialog owl-modal-card" role="dialog" tabindex="-1">
+<header class="dialog-header"><img alt="" class="dialog-brand" height="48" src="assets/icons/brand.svg" width="48"/><div class="dialog-heading"><p class="eyebrow">REQUIN / COACH</p><h2 id="owlModalTitle">Requin challenge</h2><p id="owlModalSub">Review quickly with Requin.</p></div><button aria-label="Close dialog" class="dialog-close" onclick="closeOwlModal()" type="button"><i class="requin-icon" data-lucide="x" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></i></button></header>
+<div class="dialog-body"><div aria-label="Coach mode" class="dialog-tabs" role="group"><button aria-pressed="true" class="dialog-tab active" id="owlQuizTab" onclick="renderOwlMiniQuiz()" type="button">Quick quiz</button><button aria-pressed="false" class="dialog-tab" id="owlGuideTab" onclick="renderOwlGuidePanel()" type="button">Study guide</button></div><div id="owlModalBody"></div></div>
+<footer class="dialog-footer"><p class="muted">Learn at your own pace.</p><button class="btn" onclick="closeOwlModal()" type="button">Close</button></footer>
+</section>
+</div>
+<div aria-hidden="true" class="dialog-backdrop confirm-backdrop" id="studioConfirmBackdrop">
+<section aria-describedby="studioConfirmMessage" aria-labelledby="studioConfirmTitle" aria-modal="true" class="studio-dialog confirm-dialog" role="alertdialog" tabindex="-1">
+<header class="dialog-header"><span class="dialog-emblem" data-tone="warning"></span><div class="dialog-heading"><p class="eyebrow">CONFIRM ACTION</p><h2 id="studioConfirmTitle"></h2></div><button aria-label="Close dialog" class="dialog-close" type="button"><i class="requin-icon" data-lucide="x" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></i></button></header>
+<div class="dialog-body"><p id="studioConfirmMessage"></p></div><footer class="dialog-footer confirm-footer"><button class="btn" data-initial-focus="" id="studioConfirmCancel" type="button">Cancel</button><button class="btn btn-primary" id="studioConfirmAction" type="button">Confirm</button></footer>
+</section>
+</div>
+<div aria-label="Notifications" class="toast-region" id="studioToasts"></div>
+<script src="assets/js/data/french-lessons.js"></script>
+<script src="assets/js/data/english-lessons.js"></script>
+<script src="assets/js/core/config.js"></script>
+<script src="assets/js/core/state.js"></script>
+<script src="assets/js/core/lesson-rules.js"></script>
+<script src="assets/js/core/learning-state.js"></script>
+<script src="assets/js/services/icons.js"></script>
+<script src="assets/js/services/feedback.js"></script>
+<script src="assets/js/core/quiz-engine.js"></script>
+<script src="assets/js/features/navigation.js"></script>
+<script src="assets/js/features/gamification.js"></script>
+<script src="assets/js/features/archive.js"></script>
+<script src="assets/js/services/audio.js"></script>
+<script src="assets/js/features/review.js"></script>
+<script src="assets/js/features/vocabulary.js"></script>
+<script src="assets/js/features/grammar.js"></script>
+<script src="assets/js/features/reading.js"></script>
+<script src="assets/js/features/listening.js"></script>
+<script src="assets/js/core/lesson-validation.js"></script>
+<script src="assets/js/services/storage.js"></script>
+<script src="assets/js/features/word-import.js"></script>
+<script src="assets/js/features/mascot.js"></script>
+<script src="assets/js/features/speaking.js"></script>
+<script src="assets/js/features/studio.js"></script>
+<script src="assets/i18n/config.js"></script>
+<script src="assets/i18n/catalog.js"></script>
+<script src="assets/i18n/fr.js"></script>
+<script src="assets/js/services/i18n.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

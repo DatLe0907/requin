@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+__pycache__/
+
+# Server credentials and private translation cache
+.env
+.env.*
+!.env.example
+.locale-cache/

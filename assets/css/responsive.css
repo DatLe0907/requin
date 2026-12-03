@@ -1,0 +1,493 @@
+/* Responsive navigation and content layouts, including 320 px phones. */
+@media(min-width:1550px) {
+    .vocab-grid {
+        grid-template-columns:repeat(3,minmax(0,1fr))
+    }
+    .archive-grid {
+        grid-template-columns:repeat(3,minmax(0,1fr))
+    }
+    .skill-grid {
+        grid-template-columns:repeat(4,minmax(0,1fr))
+    }
+    .skill-card {
+        flex-wrap:wrap
+    }
+    .skill-card-body {
+        flex-basis:100%
+    }
+    .card-arrow {
+        position:absolute;
+        right:16px;
+        top:17px
+    }
+}
+
+@media(max-width:1180px) {
+    :root {
+        --sidebar-w:220px
+    }
+    .sidebar {
+        padding-inline:13px;
+        gap:19px
+    }
+    .filter-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr))
+    }
+    .split-workspace {
+        grid-template-columns:minmax(0,1fr)
+    }
+    .sticky-box {
+        position:static;
+        max-height:none;
+        overflow:visible
+    }
+    .hero-art {
+        width:345px
+    }
+    .stat-card {
+        padding:14px 12px;
+        gap:9px
+    }
+    .stat-icon {
+        width:32px;
+        height:32px;
+        font-size:16px
+    }
+}
+
+@media(max-width:960px) {
+    :root {
+        --sidebar-w:248px;
+        --header-h:66px
+    }
+    .topbar {
+        left:0;
+        padding:0 18px
+    }
+    .workspace {
+        margin-left:0;
+        padding:calc(var(--header-h) + 24px) 20px 38px
+    }
+    .drawer-toggle {
+        display:grid
+    }
+    .sidebar {
+        transform:translateX(-105%);
+        transition:transform .2s ease-out;
+        z-index:150;
+        padding:22px 15px
+    }
+    .sidebar.open {
+        transform:translateX(0);
+        box-shadow:10px 0 35px rgba(16,44,52,.16)
+    }
+    .sidebar-backdrop.open {
+        display:block;
+        position:fixed;
+        inset:0;
+        background:rgba(16,44,52,.4);
+        z-index:140
+    }
+    .sidebar {
+        visibility:hidden
+    }
+    .sidebar.open {
+        visibility:visible
+    }
+    .split-workspace.reading-layout {
+        grid-template-columns:minmax(0,1fr)
+    }
+    .hero-copy {
+        width:70%
+    }
+    .topbar-title {
+        font-size:15px
+    }
+}
+
+@media(max-width:600px) {
+    .workspace {
+        padding:calc(var(--header-h) + 20px) 13px 35px
+    }
+    .topbar {
+        padding:0 13px;
+        gap:7px
+    }
+    .topbar-left {
+        gap:8px
+    }
+    .topbar-kicker {
+        display:none
+    }
+    .topbar-title {
+        font-size:14px
+    }
+    .drawer-toggle {
+        width:36px;
+        height:36px
+    }
+    .header-metrics {
+        gap:5px
+    }
+    .zone-pill-indicator {
+        display:none
+    }
+    .gamify-badge {
+        padding:6px 7px;
+        font-size:10px
+    }
+    .page-intro {
+        align-items:flex-start;
+        flex-wrap:wrap;
+        gap:10px;
+        margin-bottom:17px
+    }
+    .page-intro h1 {
+        font-size:26px
+    }
+    .page-intro p:not(.eyebrow) {
+        font-size:12px
+    }
+    .date-tag {
+        font-size:10px;
+        padding:5px 8px
+    }
+    .dashboard-hero {
+        min-height:0;
+        border-radius:16px;
+        align-items:flex-start
+    }
+    .hero-copy {
+        width:100%;
+        padding:20px 17px 22px
+    }
+    .hero-art {
+        width:145px;
+        right:-12px;
+        opacity:.23
+    }
+    .hero-copy h2 {
+        font-size:24px;
+        max-width:100%
+    }
+    .hero-caption {
+        margin-top:13px
+    }
+    .hero-progress {
+        margin:15px 0
+    }
+    .hero-actions {
+        gap:11px
+    }
+    .hero-button {
+        font-size:12px
+    }
+    .hero-link {
+        font-size:11px
+    }
+    .stat-grid {
+        gap:7px;
+        margin-top:12px
+    }
+    .stat-card {
+        display:block;
+        padding:11px 9px;
+        border-radius:12px
+    }
+    .stat-card p {
+        font-size:10px;
+        margin-top:7px;
+        line-height:1.4
+    }
+    .stat-card strong {
+        font-size:22px
+    }
+    .stat-card small {
+        font-size:9px;
+        line-height:1.35;
+        display:block
+    }
+    .stat-card strong small {
+        display:inline;
+        font-size:11px
+    }
+    .stat-icon {
+        height:27px;
+        width:27px;
+        border-radius:8px;
+        font-size:14px
+    }
+    .section-heading {
+        margin:22px 0 11px;
+        gap:9px
+    }
+    .section-heading h2 {
+        font-size:17px
+    }
+    .section-heading p {
+        font-size:11px
+    }
+    .section-heading .text-link {
+        font-size:10px;
+        white-space:nowrap
+    }
+    .skill-grid {
+        gap:8px
+    }
+    .skill-card {
+        padding:12px;
+        display:block
+    }
+    .skill-mark {
+        width:32px;
+        height:32px;
+        font-size:15px;
+        border-radius:9px;
+        margin-bottom:9px
+    }
+    .skill-card h3 {
+        font-size:14px
+    }
+    .skill-card p {
+        font-size:10px;
+        margin:0 0 9px
+    }
+    .skill-card-meta {
+        font-size:9px
+    }
+    .card-arrow {
+        position:absolute;
+        right:12px;
+        top:12px
+    }
+    .dashboard-bottom {
+        grid-template-columns:1fr;
+        margin-top:18px;
+        gap:11px
+    }
+    .dashboard-bottom .surface-card {
+        padding:16px
+    }
+    .surface-card {
+        padding:17px;
+        border-radius:14px
+    }
+    .archive-grid {
+        grid-template-columns:1fr;
+        gap:9px
+    }
+    .library-filters {
+        padding:14px;
+        gap:11px
+    }
+    .filter-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:7px
+    }
+    .filter-grid .search-input,.filter-grid #filterTopic {
+        grid-column:1/-1
+    }
+    .library-heading {
+        margin:20px 0 10px
+    }
+    .library-heading h2 {
+        font-size:17px
+    }
+    .lesson-item {
+        padding:15px;
+        gap:9px
+    }
+    .lesson-item-title {
+        font-size:16px
+    }
+    .review-hero {
+        padding:18px
+    }
+    .review-hero h2 {
+        font-size:23px
+    }
+    .review-calendar {
+        width:55px;
+        height:55px;
+        font-size:35px;
+        border-radius:14px
+    }
+    .review-row {
+        padding:16px;
+        flex-wrap:wrap;
+        gap:12px
+    }
+    .review-row .btn {
+        width:100%
+    }
+    .lesson-banner {
+        padding:17px;
+        gap:10px;
+        border-radius:14px
+    }
+    .banner-title {
+        font-size:23px
+    }
+    .duo-progress-label {
+        font-size:10px
+    }
+    .learning-breakdown {
+        font-size:10px
+    }
+    .lesson-skill-nav {
+        gap:3px;
+        margin-top:12px;
+        padding:4px
+    }
+    .skill-tab {
+        font-size:11px;
+        gap:4px;
+        min-height:42px;
+        flex-direction:column
+    }
+    .skill-tab .ui-icon {
+        width:15px;
+        height:15px
+    }
+    .section-toolbar {
+        margin:18px 0 12px;
+        gap:11px
+    }
+    .section-toolbar h2 {
+        font-size:19px
+    }
+    .action-bar {
+        width:100%;
+        gap:6px
+    }
+    .action-bar .btn {
+        min-height:39px;
+        flex:1;
+        font-size:10px;
+        padding:7px 6px
+    }
+    .vocab-grid {
+        grid-template-columns:1fr;
+        gap:10px
+    }
+    .vocab-card {
+        padding:16px;
+        border-radius:13px
+    }
+    .vocab-lemma {
+        font-size:21px
+    }
+    .subtest-bar {
+        gap:10px
+    }
+    .subtest-label {
+        width:100%
+    }
+    .subtest-pill {
+        padding:8px 10px
+    }
+    .quiz-view-toggle {
+        width:100%
+    }
+    .quiz-mode-btn {
+        flex:1
+    }
+    .options-wrap {
+        grid-template-columns:1fr
+    }
+    .question-prompt {
+        font-size:14px
+    }
+    .option-choice {
+        font-size:13px
+    }
+    .quiz-footer>.btn {
+        flex:1
+    }
+    .quiz-footer>div {
+        flex:1
+    }
+    .quiz-footer>div .btn {
+        flex:1
+    }
+    .quiz-step-counter {
+        font-size:10px
+    }
+    .reading-headline {
+        font-size:22px
+    }
+    .reading-body p {
+        font-size:14px;
+        line-height:1.8
+    }
+    .speaking-card {
+        padding:17px;
+        margin-top:13px
+    }
+    .speaking-header h2 {
+        font-size:17px
+    }
+    .speaking-prompt {
+        padding:25px 12px
+    }
+    .speaking-actions .btn {
+        flex:1 1 calc(50% - 9px)
+    }
+    .speaking-actions #speakingStart {
+        order:3
+    }
+    .speaking-actions #speakingStop {
+        order:4
+    }
+    .owl-nav-grid {
+        grid-template-columns:1fr
+    }
+}
+
+@media(max-width:350px) {
+    .topbar-title {
+        font-size:12px
+    }
+    .header-metrics .gamify-badge {
+        font-size:9px;
+        padding:5px
+    }
+    .stat-card {
+        padding:10px 7px
+    }
+    .skill-card {
+        padding:10px
+    }
+    .vocab-card {
+        padding:13px
+    }
+    .skill-tab {
+        font-size:10px
+    }
+    .action-bar .btn {
+        font-size:9px
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation:none!important;
+        transition:none!important;
+        scroll-behavior:auto!important
+    }
+}
+
+@media(max-width:1180px) {
+    .split-workspace.reading-layout {
+        grid-template-columns:minmax(0,1fr)
+    }
+}
+
+@media(max-width:600px) {
+    .banner-subtitle {
+        font-size:12px
+    }
+    .hero-copy>p.hero-translation {
+        font-size:12px
+    }
+}
