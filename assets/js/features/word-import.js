@@ -45,8 +45,7 @@
         if (headingEl) headingEl.textContent = `Bài học đã nhập · ${cfg.name}`;
 
         try {
-            const raw = localStorage.getItem(cfg.storageKey);
-            const all = raw ? JSON.parse(raw) : [];
+            const all = readCustomLessonsStrict(cfg.code);
             const list = Array.isArray(all) ? all.filter(item => { try { validateLesson(item, cfg.code); return true; } catch { return false; } }) : [];
             if (!Array.isArray(list) || list.length === 0) {
                 mgr.style.display = 'block';
@@ -61,14 +60,16 @@
                 </div>
             `).join('') + (all.length > list.length ? '<p class="notice" data-tone="warning">Một số bài cũ chưa đạt kiểm tra dữ liệu. Hãy sao lưu JSON để sửa và nhập lại.</p>' : '');
         } catch (e) {
-            mgr.style.display = 'none';
+            // Keep the backup controls accessible even when the saved JSON is damaged.
+            mgr.style.display = 'block';
+            listEl.textContent = 'Kho bài cũ lỗi định dạng. Hãy sao lưu trước khi ghi mới.';
         }
     }
 
     function exportCustomLessonsJson() {
         const cfg = getZoneConfig();
         try {
-            const raw = localStorage.getItem(cfg.storageKey) || '[]';
+            const raw = localStorage.getItem(cfg.storageKey) ?? '[]';
             const blob = new Blob([raw], { type: 'application/json;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -104,12 +105,11 @@
     async function deleteCustomLesson(lessonId) {
         const cfg = getZoneConfig();
         try {
-            const raw = localStorage.getItem(cfg.storageKey);
-            const list = raw ? JSON.parse(raw) : [];
-            const item=list.find(x=>x.id===lessonId); if(!item)return;
+            const list = readCustomLessonsStrict(cfg.code);
+            const item=list.find(x=>x?.id===lessonId); if(!item)return;
             if(!(await studioFeedback.confirm({title:'Xóa bài học đã nhập?',message:`Bài “${item.topicName}” sẽ bị xóa khỏi kho cá nhân trên thiết bị này.`,action:'Xóa bài học',danger:true})))return;
-            const latest=JSON.parse(localStorage.getItem(cfg.storageKey)||'[]');
-            const updated = latest.filter(x => x.id !== lessonId);
+            const latest=readCustomLessonsStrict(cfg.code);
+            const updated = latest.filter(x => x?.id !== lessonId);
             localStorage.setItem(cfg.storageKey, JSON.stringify(updated));
             localStorage.removeItem(`${cfg.learnedPrefix}${lessonId}`);
             loadCustomLessonsForZone(cfg.code);
@@ -507,9 +507,9 @@
         const isoDate = document.getElementById('upLessonDate').value || parsedDocxDraft.id;
         const [y, m, d] = isoDate.split('-');
         let dayCode = document.getElementById('upDayCode').value.trim() || parsedDocxDraft.dayCode;
-        if (!/\((A1|A2|B1|B2|C1|C2)\)/i.test(dayCode)) {
-            dayCode = `${dayCode} (${cefrLevel})`;
-        }
+        // Keep the displayed level consistent when the user changes CEFR in the form.
+        const levelLabel = /\((A1|A2|B1|B2|C1|C2)\)/ig;
+        dayCode = levelLabel.test(dayCode) ? dayCode.replace(levelLabel, `(${cefrLevel})`) : `${dayCode} (${cefrLevel})`;
         const topicKey = document.getElementById('upTopicKey').value;
         const topicName = document.getElementById('upTopicName').value.trim() || parsedDocxDraft.topicName;
         const unlockMode = document.getElementById('upUnlockMode').value;

@@ -17,8 +17,10 @@ function validateLesson(lesson, zone) {
     if (lesson.year !== lesson.id.slice(0,4) || lesson.month !== lesson.id.slice(5,7)) fail('Năm/tháng không khớp ngày học.');
     for (const key of ['monthLabel','dateLabel','dayCode','topicName']) text(lesson[key], key, false, 1000);
     if (!['work-society','environment-city','culture-travel'].includes(lesson.topicKey)) fail('Nhóm chủ đề không hợp lệ.');
-    const level = getLessonLevel(lesson);
-    if (!getZoneConfig(zone).levels.includes(level)) fail(`CEFR ${level} không thuộc khu ngôn ngữ đã chọn.`);
+    if (lesson.studyLanguage !== undefined && lesson.studyLanguage !== null && lesson.studyLanguage !== zone) fail('Khu ngôn ngữ không hợp lệ.');
+    if (lesson.cefrLevel !== undefined && lesson.cefrLevel !== null) text(lesson.cefrLevel, 'CEFR', false, 2);
+    const level = getLessonLevel(lesson, zone);
+    if (level === 'all' || !getZoneConfig(zone).levels.includes(level)) fail(`CEFR ${level} không thuộc khu ngôn ngữ đã chọn.`);
     for (const field of ['forceUnlocked','locked']) if (lesson[field] !== undefined && typeof lesson[field] !== 'boolean') fail(`${field} phải là true/false.`);
     array(lesson.vocabulary, 'Từ vựng');
     const ids = new Set();
@@ -46,7 +48,7 @@ function validateLesson(lesson, zone) {
             t.questions.forEach((q,n) => {
                 if (!q || typeof q !== 'object') fail(`Câu ${n+1} không hợp lệ.`);
                 text(q.q, `Câu ${n+1}`); text(q.explain, `Giải thích câu ${n+1}`);
-                if (!Array.isArray(q.options) || q.options.length !== 4 || q.options.some(x=>typeof x!=='string' || !x.trim() || /^(?:—|Option [A-D])$/.test(x.trim()))) fail(`Câu ${n+1} phải có đủ bốn phương án thật.`);
+                if (!Array.isArray(q.options) || q.options.length !== 4 || q.options.some(x=>typeof x!=='string' || !x.trim() || x.length > 20000 || /^(?:—|Option [A-D])$/.test(x.trim()))) fail(`Câu ${n+1} phải có đủ bốn phương án thật.`);
                 if (new Set(q.options.map(x=>x.trim().normalize('NFC'))).size !== 4) fail(`Câu ${n+1} có phương án trùng.`);
                 if (!Number.isInteger(q.answer) || q.answer<0 || q.answer>=4) fail(`Câu ${n+1} thiếu đáp án hợp lệ (0–3).`);
             });

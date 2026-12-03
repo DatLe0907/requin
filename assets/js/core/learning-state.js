@@ -52,7 +52,10 @@ function getLessonProgress(lesson, zone = activeZoneCode) {
     const count = type => {
         const tests = lessonTests(lesson,type);
         let done = 0, total = 0;
-        for (const test of tests) test.questions.forEach((q, i) => { total++; if (learning.mastery[questionKey(lesson, type, test, i, zone)]) done++; });
+        for (const test of tests) {
+            const key = testKey(lesson, type, test, zone);
+            test.questions.forEach((_, i) => { total++; if (learning.mastery[`${key}:${i}`]) done++; });
+        }
         return {done, total};
     };
     const grammar = count('grammar'), reading = count('reading'), listening = count('listening');

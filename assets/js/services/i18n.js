@@ -56,8 +56,9 @@ const requinI18n = (() => {
     function processText(node){
         const el=node.parentElement;if(!el||el.closest(protectedText))return;
         const current=node.data, prev=textRecords.get(node);
+        if(prev && current===prev.last && prev.locale===locale)return;
         const source=prev&&current===prev.last?prev.source:current;
-        const next=translate(source);textRecords.set(node,{source,last:next});
+        const next=translate(source);textRecords.set(node,{source,last:next,locale});
         if(current!==next)node.data=next;
     }
     function processAttrs(el){
@@ -68,7 +69,8 @@ const requinI18n = (() => {
             // Imported and built-in lesson titles are authored data.
             if(key==='title'&&el.matches('.lesson-item:not(.locked)'))continue;
             const current=el.getAttribute(key), prev=rec[key];const source=prev&&current===prev.last?prev.source:current;
-            const next=translate(source);rec[key]={source,last:next};if(current!==next)el.setAttribute(key,next);
+            if(prev && current===prev.last && prev.locale===locale)continue;
+            const next=translate(source);rec[key]={source,last:next,locale};if(current!==next)el.setAttribute(key,next);
         }
         attrRecords.set(el,rec);
     }

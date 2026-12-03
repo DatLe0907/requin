@@ -22,12 +22,37 @@ function newQuizAttempt(test) {
         return order;
     }), step: 0, submitted: false, score: 0, xp: 0 };
 }
+function isValidQuizAttempt(attempt, test) {
+    const total = test.questions.length;
+    const map = value => value && typeof value === 'object' && !Array.isArray(value);
+    const validIndex = (key) => /^(0|[1-9]\d*)$/.test(key) && Number(key) < total;
+    if (!map(attempt) || !map(attempt.chosen) || !map(attempt.checked) ||
+        !Array.isArray(attempt.order) || attempt.order.length !== total ||
+        !Number.isInteger(attempt.step) || attempt.step < 0 || attempt.step >= total ||
+        typeof attempt.submitted !== 'boolean' || !Number.isInteger(attempt.score) ||
+        attempt.score < 0 || attempt.score > total || !Number.isFinite(attempt.xp) || attempt.xp < 0) return false;
+    for (const [key, answer] of Object.entries(attempt.chosen)) {
+        if (!validIndex(key) || !Number.isInteger(answer) || answer < 0 || answer >= test.questions[Number(key)].options.length) return false;
+    }
+    for (const [key, checked] of Object.entries(attempt.checked)) {
+        if (!validIndex(key) || typeof checked !== 'boolean' || (checked && !Object.hasOwn(attempt.chosen, key))) return false;
+    }
+    if (attempt.submitted && test.questions.some((_, i) => !Object.hasOwn(attempt.chosen, i) || attempt.checked[i] !== true)) return false;
+    return attempt.order.every((order, i) => {
+        const n = test.questions[i].options.length;
+        return Array.isArray(order) && order.length === n && new Set(order).size === n && order.every(j => Number.isInteger(j) && j >= 0 && j < n);
+    });
+}
 function quizContext(type, idx) {
     const lesson = activeLesson(); const test = lessonTests(lesson,type)[idx];
     if (!test) return null;
     const key = testKey(lesson, type, test);
     let attempt = learning.attempts[key];
-    if (!attempt) { attempt = learning.attempts[key] = newQuizAttempt(test); saveLearning(); }
+    if (!isValidQuizAttempt(attempt, test)) {
+        if (attempt !== undefined) console.warn('Reset invalid quiz attempt:', key);
+        attempt = learning.attempts[key] = newQuizAttempt(test);
+        saveLearning();
+    }
     return { lesson, test, key, attempt, ...QUIZ_TYPES[type], type, idx };
 }
 function quizStepModeFor(type) { return quizModes[type]; }

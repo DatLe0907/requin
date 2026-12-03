@@ -1,4 +1,4 @@
-# Requin — Language Studio (v1.0)
+
 
 **Dive deeper. Speak further.**
 
@@ -10,9 +10,9 @@ A multilingual personal language-learning studio. The static application include
 python -m http.server 8000
 ```
 
-Open `http://localhost:8000` or use VS Code Live Server. GitHub Pages can deploy the repository root directly; no frontend build is required. Keep `index.html` at the root. The microphone requires a secure context and a compatible browser. Mammoth.js, JSZip Lucide Icons, and the web font use CDN resources with the original fallback behavior.
+Open `http://localhost:8000` or use VS Code Live Server. GitHub Pages can deploy the repository root directly; no frontend build is required. Keep `index.html` at the root. The microphone requires a secure context and a compatible browser. Mammoth.js, JSZip, Lucide Icons, and the web font use CDN resources with the original fallback behavior.
 
-## Requin Courses and personal library (v3.4)
+## Requin Courses and personal library
 
 - Start learning without uploading anything: the French course retains all 16 original lesson packs; the English course includes four original starter lessons, one each at B1, B2, C1 and C2. These are starter materials, not complete accredited CEFR courses.
 - The dashboard links to **Requin courses** and **My lessons**. The lesson library filters by All lessons, Requin courses or My lessons alongside existing CEFR, topic and date filters.
@@ -34,7 +34,7 @@ An optional final `SPEAKING | Content | IPA | Hint` table accepts `Word` and `Se
 
 The downloadable templates were visually rendered and checked. The optional browser regression `python scripts/test-course-library.py` checks the actual DOCX table text through an OOXML-derived HTML fixture, and tests preview, saving and source filters. This is a parser and UI test, not a live Mammoth CDN integration test. Generated AI UI packs from older releases must be regenerated because new catalogue strings were added.
 
-## Icons and Listening (v3.3)
+## Icons and Listening
 
 - Functional icons use the official Lucide vanilla JavaScript package pinned to `0.456.0`, loaded via unpkg. `assets/js/services/icons.js` exposes a single `requinIcon(name)` helper and hydrates new dynamic UI icons. The Requin brand artwork and flags remain separate. Local original line-art fallbacks are embedded in the markup for offline use or CDN failures; no Font Awesome dependency is used. See https://lucide.dev/guide/packages/lucide.
 - **Listening** is available for lessons with reading passages. The audio uses the browser's text-to-speech voice in the study language, with play/stop, playback speed, and an optional transcript. The same authored passage and comprehension questions are reused; this release does not invent new listening content or supply recorded audio.
@@ -121,30 +121,36 @@ server/
 node scripts/check.mjs
 node scripts/test-learning.mjs
 node scripts/test-i18n.mjs
+node scripts/test-stability.mjs
 ```
 
 Optional browser smoke tests:
 
 ```bash
-pip install playwright
+pip install playwright==1.57.0
 python -m playwright install chromium
 python scripts/test-ui.py
+python scripts/test-course-library.py
 ```
 
 Chromium tests cover English/Vietnamese/French switching, preservation of an in-progress attempt and XP, localized dialogs, missing-pack fallback, a mocked on-demand translation endpoint, review, import/restore dialog workflows and the existing responsive checks. `CHROMIUM_PATH` can select an installed browser; `REQUIN_SCREENSHOTS` can set the screenshot directory. Tests inline resources, mock browser storage and exclude external CDN assets. The provider is mocked: no API key, real billable AI call, production deployment, live microphone/TTS or real DOCX conversion has been verified.
 
-## Upgrade from v3.2
+## Updating an existing installation
 
-Back up imported lessons and retain the same origin (scheme, hostname, port) for existing localStorage. Keep the repository's `.git` directory. Replace the old source files with this release, preserving any custom lesson changes through a merge. The original French archive and learning storage keys are unchanged. Commit:
+Back up imported lessons and retain the same origin (scheme, hostname, port) for existing localStorage. Keep the repository's `.git` directory. Apply a reviewed Git patch or merge a tested feature branch. Keep any local modifications; do not replace the whole project directory. The original French archive and learning storage keys are unchanged. Commit:
 
 ```bash
 git add -A
-git commit -m "feat: add built-in English lessons and downloadable Word templates"
+git commit -m "fix: improve learning stability and data protection"
 git push origin main
 ```
 
-A new repository can deploy with Settings → Pages → Deploy from a branch → main / (root). If you rename the repository or custom domain, check the deployment address; changing the origin may make old browser storage inaccessible. Exported JSON backs up imported lessons, not the entire learning history.
+A new repository can deploy with Settings → Pages → Deploy from a branch → main / (root). If you rename the repository or custom domain, check the deployment address; changing the origin may make old browser storage inaccessible. Exported JSON backs up imported lessons, not the entire learning history. If existing lesson JSON cannot be parsed, imports are blocked rather than overwriting it. Open Import lesson to download a backup of the original raw data before repairing it. A malformed saved quiz attempt is reset independently; XP, mastery and other valid attempts are retained.
 
 ## Previous features and limitations
 
-Requin keeps the v3.1 Ocean design system, accessible dialog and toast feedback, topic/date/CEFR archive filters, 16 original French lesson packs, balanced 530 questions, persisted quiz attempts, XP deduplication, spaced review, speaking recognition and Word/JSON import/export. The English course includes four starter lessons and accepts additional imported lessons. See `CHANGELOG.md` for previous updates. Learning progress stays on the local device; no user account or cloud synchronization is included.
+Requin keeps the Ocean design system, accessible dialog and toast feedback, topic/date/CEFR archive filters, 16 original French lesson packs, balanced 530 questions, persisted quiz attempts, XP deduplication, spaced review, speaking recognition and Word/JSON import/export. The English course includes four starter lessons and accepts additional imported lessons. See `CHANGELOG.md` for previous updates. Learning progress stays on the local device; no user account or cloud synchronization is included.
+
+## Release numbering
+
+The internal prototypes through 3.4 became the first public release, 1.0.0. This maintenance release is 1.0.1. `VERSION` tracks public releases; locale catalogue versions and localStorage keys are independent compatibility identifiers and must not be renamed just to match a release. Existing locale packs remain valid for this release.
