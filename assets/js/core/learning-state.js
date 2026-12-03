@@ -13,6 +13,52 @@ const learning = (() => {
     if (saved && saved.version === 2 && Number.isFinite(saved.xp) && saved.xp >= 0 && Array.isArray(saved.history) && ['awards','attempts','mastery','reviews','speaking'].every(k => saved[k] && typeof saved[k] === 'object' && !Array.isArray(saved[k]))) return saved;
     return { version: 2, xp: readLegacyXp(), awards: {}, attempts: {}, mastery: {}, history: [], reviews: {}, speaking: {} };
 })();
+// Additive state: old clients and existing localStorage remain compatible.
+for (const field of ['mistakes','practiceDays','dailyGoals']) {
+    if (!learning[field] || typeof learning[field] !== 'object' || Array.isArray(learning[field])) learning[field] = {};
+}
+function practiceDate(now = new Date()) {
+    const d = now instanceof Date ? now : new Date(now);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function recordCheckedQuestion(lesson, type, test, index, chosen, zone = activeZoneCode) {
+    const key = questionKey(lesson,type,test,index,zone), q = test.questions[index];
+    if (!q || !Number.isInteger(chosen) || chosen < 0 || chosen >= q.options.length) return;
+    const previous = learning.mistakes[key];
+    if (chosen !== q.answer) {
+        learning.mistakes[key] = {wrongCount: Math.max(0, Number(previous?.wrongCount)||0)+1, lastWrong: Date.now(), chosen, resolved:false};
+    } else if (previous) {
+        previous.resolved = true;
+    }
+    const day = practiceDate();
+    const dateKey = `${zone}:${day}`;
+    if (!learning.practiceDays[dateKey] || typeof learning.practiceDays[dateKey] !== 'object' || Array.isArray(learning.practiceDays[dateKey])) learning.practiceDays[dateKey] = {};
+    learning.practiceDays[dateKey][key] = true;
+    // Daily counts are kept for the most recent 90 calendar days; quiz history remains independent.
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-90);
+    for (const id of Object.keys(learning.practiceDays)) if (id.slice(3) < practiceDate(cutoff)) delete learning.practiceDays[id];
+}
+function getDailyGoal(zone = activeZoneCode) {
+    const target = learning.dailyGoals[zone];
+    return [5,10,20,30].includes(target) ? target : 10;
+}
+function dailyQuestionCount(zone = activeZoneCode, date = practiceDate()) {
+    const day = learning.practiceDays[`${zone}:${date}`];
+    return day && typeof day === 'object' && !Array.isArray(day) ? Object.keys(day).length : 0;
+}
+function getMistakeEntries(zone = activeZoneCode) {
+    const result = [];
+    for (const lesson of getZoneConfig(zone).archive.filter(isLessonUnlocked)) {
+        for (const type of ['grammar','reading','listening']) for (const test of lessonTests(lesson,type)) {
+            const prefix = testKey(lesson,type,test,zone);
+            for (const [index,q] of test.questions.entries()) {
+                const key = `${prefix}:${index}`, record = learning.mistakes[key];
+                if (record && record.resolved === false && Number.isInteger(record.chosen) && record.chosen >= 0 && record.chosen < q.options.length && record.chosen !== q.answer) result.push({key,lesson,type,test,index,q,record});
+            }
+        }
+    }
+    return result.sort((a,b)=>(b.record.wrongCount-a.record.wrongCount)||(b.record.lastWrong-a.record.lastWrong)||a.key.localeCompare(b.key));
+}
 function saveLearning() {
     try { localStorage.setItem(LEARNING_KEY, JSON.stringify(learning)); }
     catch (error) { console.warn('Cannot save progress', error); const status = document.getElementById('learningSaveStatus'); if (status) status.textContent = 'Không thể lưu tiến độ trên thiết bị này. Dữ liệu phiên hiện tại có thể mất khi tải lại.'; }
@@ -46,7 +92,15 @@ function getSavedLearned(lesson, zone = activeZoneCode) {
     const ids = new Set(Array.isArray(stored) ? stored : []);
     return new Set(lesson.vocabulary.filter(v => ids.has(v.id)).map(v => v.id));
 }
-function lessonTests(lesson,type) { return lesson?.[type === "listening" ? "readingTests" : `${type}Tests`] || []; }
+function lessonTests(lesson,type) {
+    if (!lesson) return [];
+    if (type !== 'listening') return lesson[`${type}Tests`] || [];
+    const legacy = lesson.readingTests || [];
+    // Only attach bundled audio to the original lesson object, not a personal lesson sharing its date.
+    const zone = englishDefaultArchive.includes(lesson) ? 'en' : frenchDefaultArchive.includes(lesson) ? 'fr' : null;
+    const independent = zone && typeof REQUIN_LISTENING !== 'undefined' ? REQUIN_LISTENING[zone]?.[lesson.id] || [] : [];
+    return [...independent, ...legacy];
+}
 function getLessonProgress(lesson, zone = activeZoneCode) {
     const vocab = { done: getSavedLearned(lesson, zone).size, total: lesson.vocabulary.length };
     const count = type => {

@@ -1,6 +1,6 @@
 // English canonical UI catalogue; Vietnamese aliases bridge the legacy renderer.
 globalThis.REQUIN_LOCALE_CATALOG = {
-  "version": "596a472d83515ace",
+  "version": "cde05b7c94eec7f2",
   "messages": [
     {
       "id": "ui_ac576a66d456",
@@ -3168,6 +3168,210 @@ globalThis.REQUIN_LOCALE_CATALOG = {
       "id": "ui_6a40929abd07",
       "en": "Vocabulary · Grammar · Reading · Listening · Speaking",
       "vi": "Từ vựng · Ngữ pháp · Đọc hiểu · Nghe · Nói",
+      "aliases": []
+    },
+    {
+      "id": "ui_428bc75ca8b3",
+      "en": "Mistake notebook",
+      "vi": "Sổ tay lỗi sai",
+      "aliases": []
+    },
+    {
+      "id": "ui_2567140314ab",
+      "en": "Learning insights",
+      "vi": "Thống kê học tập",
+      "aliases": []
+    },
+    {
+      "id": "ui_f962a78cb1d6",
+      "en": "LEARNING INSIGHTS",
+      "vi": "THỐNG KÊ HỌC TẬP",
+      "aliases": []
+    },
+    {
+      "id": "ui_78abcbbfb830",
+      "en": "All skills",
+      "vi": "Tất cả kỹ năng",
+      "aliases": []
+    },
+    {
+      "id": "ui_5904d6a46c78",
+      "en": "Filter by skill",
+      "vi": "Lọc theo kỹ năng",
+      "aliases": []
+    },
+    {
+      "id": "ui_a22b27db0b0b",
+      "en": "{0} incorrect attempts",
+      "vi": "{0} lần trả lời sai",
+      "aliases": []
+    },
+    {
+      "id": "ui_9cdb58836b5d",
+      "en": "Review source passage",
+      "vi": "Xem lại đoạn văn gốc",
+      "aliases": []
+    },
+    {
+      "id": "ui_05d583d759fa",
+      "en": "Mistake corrected",
+      "vi": "Đã sửa lỗi",
+      "aliases": []
+    },
+    {
+      "id": "ui_d8b8392e2c54",
+      "en": "Try again",
+      "vi": "Thử lại",
+      "aliases": []
+    },
+    {
+      "id": "ui_c48b0c843f0a",
+      "en": "Practice here does not award XP.",
+      "vi": "Luyện tập ở đây không cộng XP.",
+      "aliases": []
+    },
+    {
+      "id": "ui_b58eb52c8810",
+      "en": "Skip for now",
+      "vi": "Tạm bỏ qua",
+      "aliases": []
+    },
+    {
+      "id": "ui_6ff40d5f1c3d",
+      "en": "No unresolved mistakes",
+      "vi": "Không còn lỗi cần luyện",
+      "aliases": []
+    },
+    {
+      "id": "ui_acd1aef2d158",
+      "en": "Incorrect quiz answers will appear here when you check them.",
+      "vi": "Các câu trả lời sai sẽ xuất hiện tại đây sau khi bạn kiểm tra đáp án.",
+      "aliases": []
+    },
+    {
+      "id": "ui_ad761dd64f6e",
+      "en": "Revisit mistakes from grammar, reading and listening. Repeated mistakes come first.",
+      "vi": "Luyện lại các lỗi ngữ pháp, đọc và nghe. Ưu tiên lỗi lặp lại nhiều lần.",
+      "aliases": []
+    },
+    {
+      "id": "ui_2021ada93dee",
+      "en": "{0} to practise",
+      "vi": "{0} câu cần luyện",
+      "aliases": []
+    },
+    {
+      "id": "ui_00bc90845010",
+      "en": "Daily question goal",
+      "vi": "Mục tiêu luyện tập hằng ngày",
+      "aliases": []
+    },
+    {
+      "id": "ui_4d3f13977bae",
+      "en": "{0}/{1} questions checked today",
+      "vi": "Hôm nay đã kiểm tra {0}/{1} câu",
+      "aliases": []
+    },
+    {
+      "id": "ui_a09bd4ebb1fe",
+      "en": "Understand your practice and set a daily goal.",
+      "vi": "Theo dõi việc luyện tập và đặt mục tiêu mỗi ngày.",
+      "aliases": []
+    },
+    {
+      "id": "ui_8d834c41b129",
+      "en": "Daily target",
+      "vi": "Mục tiêu mỗi ngày",
+      "aliases": []
+    },
+    {
+      "id": "ui_9cd376ce3c07",
+      "en": "Daily goal reached",
+      "vi": "Đã đạt mục tiêu hôm nay",
+      "aliases": []
+    },
+    {
+      "id": "ui_01381a0e7856",
+      "en": "Keep practising",
+      "vi": "Tiếp tục luyện tập",
+      "aliases": []
+    },
+    {
+      "id": "ui_26bcbbfa75d4",
+      "en": "Unique questions checked today, including mistake practice. Counts start with this update.",
+      "vi": "Số câu khác nhau đã kiểm tra hôm nay, kể cả luyện lỗi sai. Bắt đầu tính từ bản cập nhật này.",
+      "aliases": []
+    },
+    {
+      "id": "ui_215760498ee8",
+      "en": "Quiz accuracy",
+      "vi": "Tỷ lệ trả lời đúng",
+      "aliases": []
+    },
+    {
+      "id": "ui_68de1a68c94b",
+      "en": "Based on submitted quiz attempts, including retries. Not a CEFR assessment.",
+      "vi": "Tính từ các lượt quiz đã nộp, kể cả làm lại. Không phải đánh giá CEFR.",
+      "aliases": []
+    },
+    {
+      "id": "ui_3704a8932a18",
+      "en": "{0}/{1} correct answers",
+      "vi": "{0}/{1} câu trả lời đúng",
+      "aliases": []
+    },
+    {
+      "id": "ui_1e2c37e7d69f",
+      "en": "{0} submitted attempts",
+      "vi": "{0} lượt đã nộp",
+      "aliases": []
+    },
+    {
+      "id": "ui_528156cd72a5",
+      "en": "Overall quiz accuracy",
+      "vi": "Tỷ lệ đúng chung",
+      "aliases": []
+    },
+    {
+      "id": "ui_5325f4793cee",
+      "en": "Mistake notebook · {0}",
+      "vi": "Sổ tay lỗi sai · {0}",
+      "aliases": []
+    },
+    {
+      "id": "ui_2789d73304d1",
+      "en": "Independent listening practice. Listen before revealing the transcript.",
+      "vi": "Bài nghe độc lập. Hãy nghe trước khi mở lời thoại.",
+      "aliases": []
+    },
+    {
+      "id": "ui_208c8047401f",
+      "en": "Browser-generated audio",
+      "vi": "Âm thanh do trình duyệt tạo",
+      "aliases": []
+    },
+    {
+      "id": "ui_a45c96f03dca",
+      "en": "Audio 1",
+      "vi": "Bài nghe 1",
+      "aliases": []
+    },
+    {
+      "id": "ui_ff43ea546db9",
+      "en": "Review mistakes",
+      "vi": "Luyện lại lỗi sai",
+      "aliases": []
+    },
+    {
+      "id": "ui_1e6230048704",
+      "en": "Review by priority",
+      "vi": "Ôn theo mức ưu tiên",
+      "aliases": []
+    },
+    {
+      "id": "ui_2d217ef3316f",
+      "en": "Mistake practice",
+      "vi": "Luyện lỗi sai",
       "aliases": []
     }
   ]

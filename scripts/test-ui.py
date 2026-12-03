@@ -85,6 +85,31 @@ with sync_playwright() as p:
  page.locator('[data-mode=listening]').click();assert page.locator('#listeningQuizCard .option-choice.selected').count()==1
  page.evaluate("[...document.querySelectorAll('.studio-toast')].forEach(el=>el.removeToast())")
  print('Listening UI passed: locale switching, hidden transcript, isolated attempt, simulated TTS and navigation cancellation.')
+ assert page.evaluate("lessonTests(activeLesson(),'listening')[0].source==='independent' && lessonTests(activeLesson(),'listening')[1]===activeLesson().readingTests[0]")
+ page.evaluate("const miss110=quizContext('listening',0);chooseQuizAnswer('listening',0,1,(miss110.test.questions[1].answer+1)%4);checkQuizAnswer('listening',0,1)")
+ page.locator('[data-page=mistakes]').click();page.wait_for_timeout(100)
+ assert page.locator('#studio-mistakes h1').inner_text()=='Mistake notebook'
+ assert page.locator('#studio-mistakes .mistake-options button').count()==4
+ page.screenshot(path=str(output/'requin-v110-mistakes.png'),full_page=False)
+ before_xp=page.evaluate('learning.xp');before_count=page.evaluate('getMistakeEntries().length');before_day=page.evaluate('dailyQuestionCount()')
+ page.locator('#studio-mistakes .mistake-options button').nth(page.evaluate('getMistakeEntries().find(e=>e.key===mistakeSelection).q.answer')).click()
+ assert page.locator('#studio-mistakes .fb-correct').is_visible()
+ assert page.evaluate('learning.xp')==before_xp and page.evaluate('getMistakeEntries().length')==before_count-1 and page.evaluate('dailyQuestionCount()')==before_day
+ page.locator('#studio-mistakes .quiz-footer button').click()
+ page.locator('[data-mode=listening]').click()
+ page.evaluate("const actual110=quizContext('listening',0);actual110.test.questions.forEach((q,i)=>{if(!actual110.attempt.checked[i])chooseQuizAnswer('listening',0,i,q.answer)});gradeQuiz('listening',0)")
+ assert page.evaluate("learningAnalytics().find(x=>x.type==='listening').percent===67")
+ page.locator('[data-page=insights]').click();page.locator('#studio-insights select').select_option('20')
+ assert page.evaluate('getDailyGoal()')==20
+ assert page.locator('#studio-insights .insight-stat').count()==3
+ page.screenshot(path=str(output/'requin-v110-insights.png'),full_page=False)
+ page.locator('#uiLocaleSelect').select_option('fr');page.wait_for_function("document.documentElement.lang==='fr'")
+ assert page.locator('#studio-insights h1').inner_text()=='Suivi des apprentissages'
+ page.locator('#uiLocaleSelect').select_option('en');page.wait_for_function("document.documentElement.lang==='en'")
+ page.locator('#railBtnEn').click();assert page.evaluate('getDailyGoal()===10 && dailyQuestionCount()===0')
+ page.locator('#railBtnFr').click();assert page.evaluate('getDailyGoal()===20')
+ page.evaluate("[...document.querySelectorAll('.studio-toast')].forEach(el=>el.removeToast())")
+ print('Learning Experience UI passed: independent audio, notebook, XP, daily goal and localization.')
  page.locator('[data-mode=speaking]').click();page.wait_for_timeout(250);page.screenshot(path=str(output/'requin-v3-speaking.png'),full_page=False)
  page.locator('[data-page=review]').click();page.wait_for_timeout(250);page.screenshot(path=str(output/'requin-v3-review.png'),full_page=False)
  page.locator('#btnOpenUploadModal').click();assert page.locator('#docxUploadBackdrop').is_visible();page.wait_for_timeout(240);page.screenshot(path=str(output/'requin-v31-import.png'));page.keyboard.press('Escape');page.wait_for_timeout(100);assert not page.locator('#docxUploadBackdrop').is_visible(), (errors, page.locator('#docxUploadBackdrop').get_attribute('class'))
@@ -142,8 +167,9 @@ with sync_playwright() as p:
  print('Desktop errors:',errors)
  for w in [320,390,768,1024]:
   page.set_viewport_size({'width':w,'height':844})
-  for view in ['dashboard','library','review']:
+  for view in ['dashboard','library','review','mistakes','insights']:
    page.evaluate(f"showStudioPage('{view}')");page.wait_for_timeout(200);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(w,view,page.evaluate('document.documentElement.scrollWidth'))
+   if w==390 and view=='insights': page.screenshot(path=str(output/'requin-v110-mobile-insights.png'),full_page=True)
    if w==390 and view=='dashboard': page.screenshot(path=str(output/'requin-v3-mobile.png'),full_page=True)
   for mode in ['vocab','grammar','reading','listening','speaking']:
    page.evaluate(f"switchMode('{mode}',document.querySelector('[data-mode={mode}]'))");page.wait_for_timeout(200);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(w,mode,page.evaluate('document.documentElement.scrollWidth'))

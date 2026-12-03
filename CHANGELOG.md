@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 — Learning Experience
+
+- Add 20 original listening passages (16 French, 4 English), with 60 new questions and browser-generated audio. Preserve every reading-derived listening test and its identity.
+- Add a language-scoped Mistake Notebook for checked incorrect answers; prioritise repeated errors and practise again without granting extra XP.
+- Add daily unique-question targets (5/10/20/30) and Learning Insights from submitted quiz history. Existing data is retained; mistake and daily counts start with this release.
+- Keep the existing vocabulary spaced-repetition schedule; link review to mistake practice.
+- Extend the English, Vietnamese and French UI catalogues. Regenerate previously generated AI packs.
+
 ## 1.0.1 — Quality & Stability
 
 - Protect existing personal lesson JSON from accidental overwrite if it is damaged; keep original backup accessible.

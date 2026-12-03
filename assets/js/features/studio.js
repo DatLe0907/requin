@@ -2,7 +2,7 @@
 let studioPage = 'dashboard';
 let studioMode = 'vocab';
 const studioModeNames = {vocab:'Từ vựng',grammar:'Ngữ pháp',reading:'Đọc hiểu',listening:'Listening',speaking:'Tập nói'};
-const studioPageNames = {dashboard:'Tổng quan',library:'Kho bài học',review:'Ôn tập',lesson:'Bài học'};
+const studioPageNames = {dashboard:'Tổng quan',library:'Kho bài học',review:'Ôn tập',mistakes:'Mistake notebook',insights:'Learning insights',lesson:'Bài học'};
 function closeStudioNav() {
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('sidebarBackdrop').classList.remove('open');
@@ -26,6 +26,7 @@ function showStudioPage(page, scroll=true) {
     if (!Object.hasOwn(studioPageNames,page)) return;
     speaking.cancel(); stopReadingAudio(true); stopListeningAudio();
     studioPage=page;
+    if (page==='mistakes') resetMistakePractice();
     document.querySelectorAll('.studio-page').forEach(el=>{el.hidden=el.id!==`studio-${page}`;});
     closeStudioNav(); updateStudioNavigation();
     if(page==='library') applyArchiveFilter();
@@ -45,7 +46,11 @@ function refreshStudio() {
     const archive=getActiveArchive(), due=studioDueLessons();
     document.getElementById('libraryNavCount').textContent=archive.length;
     document.getElementById('reviewNavCount').textContent=due.reduce((s,r)=>s+r.due,0);
+    const mistakes=getMistakeEntries();
+    document.getElementById('mistakeNavCount').textContent=mistakes.length;
     if(studioPage==='dashboard') renderStudioDashboard(due);
+    if(studioPage==='mistakes') renderMistakeNotebook(mistakes);
+    if(studioPage==='insights') renderLearningInsights(mistakes);
     if(studioPage==='review') renderStudioReview(due);
 }
 function studioTopicParts(value) {
@@ -75,11 +80,13 @@ function renderStudioDashboard(due) {
       <section class="library-paths" aria-label="Choose how to learn"><button class="surface-card library-path" onclick="openLibrarySource('bundled')"><span class="library-source-icon">${requinIcon('book-open')}</span><span><strong>Requin courses</strong><small>${archive.filter(item=>isBundledLesson(item)).length} ready-made lessons</small></span><span class="path-arrow">${requinIcon('arrow-right')}</span></button><button class="surface-card library-path" onclick="openLibrarySource('personal')"><span class="library-source-icon">${requinIcon('folder-open')}</span><span><strong>My lessons</strong><small>Import and organise your own materials</small></span><span class="path-arrow">${requinIcon('arrow-right')}</span></button></section>
       <div class="stat-grid"><div class="stat-card"><span class="stat-icon stat-teal">${requinIcon('book-a')}</span><div><p>Từ đã thuộc</p><strong>${words}</strong><small>Trong ${lang.toLowerCase()}</small></div></div><div class="stat-card"><span class="stat-icon stat-blue">${requinIcon('circle-check')}</span><div><p>Bài hoàn thành</p><strong>${completed}<small> / ${unlocked.length}</small></strong><small>Bài đã mở khóa</small></div></div><button class="stat-card stat-button" onclick="showStudioPage('review')"><span class="stat-icon stat-amber">${requinIcon('history')}</span><div><p>Đến hạn ôn</p><strong>${dueCount}</strong><small>Xem lịch ôn tập ${requinIcon('arrow-right')}</small></div></button></div>
       ${lesson?`<div class="section-heading"><div><h2>Luyện tập theo kỹ năng</h2><p>Tiến độ trong bài đang chọn</p></div><button class="text-link" onclick="showStudioPage('library')">Đổi bài học ${requinIcon('arrow-right')}</button></div><div class="skill-grid">${skillCards}</div>`:''}
+      ${learningSummaryMarkup()}
       <div class="dashboard-bottom"><section class="surface-card activity-card"><div class="section-heading"><h2>Hoạt động gần đây</h2><span class="muted">Kết quả quiz</span></div>${history.length?`<div class="activity-list">${history.map(h=>`<div class="activity-row"><div><b>${esc(h.title)}</b><small>${new Date(h.date).toLocaleDateString(globalThis.requinI18n?.locale || 'en')} · ${h.type==='grammar'?'Ngữ pháp':h.type==='listening'?'Listening':'Đọc hiểu'}</small></div><strong>${h.score}/${h.total}</strong></div>`).join('')}</div>`:'<p class="empty-activity">Chưa có bài quiz đã chấm. Kết quả sẽ xuất hiện tại đây sau khi bạn hoàn thành bài tập.</p>'}</section><section class="surface-card quick-card"><img src="assets/icons/brand.svg" alt="" width="48" height="48"><h2>Thử thách Cá Mập</h2><p>Ôn nhanh một câu hỏi từ bài đang học, nhận XP khi trả lời đúng lần đầu.</p><button class="btn btn-blue" onclick="openOwlInteractiveHub(\'quiz\')">Quiz nhanh ${requinIcon('arrow-right')}</button></section></div>`;
 }
 function renderStudioReview(due) {
     const count=due.reduce((s,r)=>s+r.due,0), esc=escapeLearningHtml;
     document.getElementById('studio-review').innerHTML=`<div class="page-intro"><div><p class="eyebrow">SPACED REPETITION</p><h1>Ôn tập thông minh</h1><p>Quay lại những từ đã học đúng thời điểm.</p></div><span class="date-tag">${getZoneConfig().levelRange}</span></div><div class="review-hero surface-card"><div><p class="eyebrow">LỊCH ÔN CỦA BẠN</p><h2>${count} từ đến hạn ôn</h2><p>Ôn các từ đã đánh dấu thuộc hoặc đã luyện trước đây. Khoảng cách ôn tiếp theo được tính từ câu trả lời của bạn.</p></div><div class="review-calendar" aria-hidden="true">${requinIcon('history')}</div></div><div class="section-heading"><h2>Bài cần ôn</h2><button class="text-link" onclick="showStudioPage('library')">Kho bài học ${requinIcon('arrow-right')}</button></div>${due.length?`<div class="review-list">${due.map(r=>`<article class="surface-card review-row"><div><span class="badge-cefr">${esc(getLessonLevel(r.lesson))}</span><h3>${esc(r.lesson.topicName)}</h3><p>${r.due} từ đến hạn · ${r.scheduled} từ đã lên lịch</p></div><button class="btn btn-primary" onclick="startStudioReview('${esc(r.lesson.id)}')">Ôn ngay ${requinIcon('arrow-right')}</button></article>`).join('')}</div>`:`<div class="surface-card empty-activity"><h3>Không có từ đến hạn lúc này</h3><p>Bắt đầu học từ vựng và đánh dấu đã thuộc để tạo lịch ôn. Các từ chưa từng học không được tính vào tổng này.</p><button class="btn btn-blue" onclick="showStudioPage('library')">Chọn bài học</button></div>`}`;
+    document.getElementById('studio-review').insertAdjacentHTML('beforeend', `<section class="surface-card insight-total"><div><h3>Review by priority</h3><p>${getMistakeEntries().length} to practise</p></div><button class="btn btn-blue" onclick="showStudioPage('mistakes')">Review mistakes ${requinIcon('arrow-right')}</button></section>`);
 }
 function startStudioReview(id) {
     loadLesson(id); switchMode('vocab',document.querySelector('[data-mode=vocab]'));

@@ -126,6 +126,7 @@ function checkQuizQuestion(ctx, qi) {
     const {attempt, lesson, type, test, xp} = ctx;
     if (attempt.checked[qi] || !Object.hasOwn(attempt.chosen, qi)) return;
     attempt.checked[qi] = true;
+    recordCheckedQuestion(lesson,type,test,qi,attempt.chosen[qi]);
     if (attempt.chosen[qi] === test.questions[qi].answer) {
         const key = questionKey(lesson, type, test, qi);
         learning.mastery[key] = true;

@@ -1,0 +1,9 @@
+/* Extend the Ocean design system; reuse existing buttons, progress and cards. */
+.insight-summary,.insight-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+.insight-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.insight-tile{display:flex;align-items:center;text-align:left;gap:12px;cursor:pointer;color:inherit;min-width:0}
+.insight-tile>div{flex:1;min-width:0}.insight-tile h3,.insight-stat h3,.insight-total h3{font-size:15px;margin-bottom:4px}.insight-tile p,.insight-stat p{font-size:13px;margin:5px 0 9px}
+.insight-tile:hover{border-color:var(--zone-primary)}
+.insight-card-header,.insight-total{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.insight-card-header h2{font-size:18px}
+.mistake-practice{max-width:850px;margin:16px auto}.mistake-practice h2{font-size:19px;margin:14px 0}.mistake-options{display:grid;gap:10px;margin:16px 0}.mistake-options .option-choice{width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}.mistake-context{margin:12px 0}.mistake-context summary{cursor:pointer;font-weight:600}.mistake-context .reading-body{margin-top:12px}.insight-filters{flex-wrap:wrap}.insight-goal-label{display:flex;align-items:center;gap:8px;font-size:13px}.insight-goal-label select{width:80px}.goal-card .mini-progress,.insight-stat .mini-progress{margin:10px 0}.goal-card .muted{font-size:13px;margin-top:12px}.insight-metric{font-size:30px;font-weight:700;line-height:1.3}.insight-metric small{font-size:16px;font-weight:500}.insight-total{margin-top:16px}.insight-stat{min-width:0}
+@media(max-width:700px){.insight-summary,.insight-stat-grid{grid-template-columns:1fr}.insight-tile{padding:14px}.mistake-practice h2{font-size:17px}.insight-total .btn{width:100%}}
